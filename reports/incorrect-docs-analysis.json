@@ -1,0 +1,370 @@
+{
+  "title": "Incorrect Documentation Detection and Analysis",
+  "generated_at": "2025-11-27T00:00:00Z",
+  "discrepancies": [
+    {
+      "id": "VAL-001",
+      "module": "validation",
+      "name": "normalizePercentage range",
+      "doc_location": {"file": "src/utils/validation.ts", "start_line": 6, "end_line": 21},
+      "impl_location": {"file": "src/utils/validation.ts", "start_line": 22, "end_line": 28},
+      "doc_claim": "Valid range: 0 to 100 (inclusive); throws RangeError outside.",
+      "actual_behavior": "Allows 0–200; throws if <0 or >200; rounds to two decimals.",
+      "impact": "Docs understate allowed range; callers may reject valid 100–200 inputs or assume normalization to 0–100.",
+      "citations": [
+        "6:21:src/utils/validation.ts // /** Valid range: 0 to 100 (inclusive) ... */",
+        "22:28:src/utils/validation.ts // if (value < 0 || value > 200) throw RangeError"
+      ]
+    },
+    {
+      "id": "VAL-002",
+      "module": "validation",
+      "name": "validateTemperature range",
+      "doc_location": {"file": "src/utils/validation.ts", "start_line": 29, "end_line": 44},
+      "impl_location": {"file": "src/utils/validation.ts", "start_line": 45, "end_line": 51},
+      "doc_claim": "Valid range: -273.15 to 1000 (inclusive).",
+      "actual_behavior": "Allows -273.15 to 500; throws beyond.",
+      "impact": "Docs overstate max temperature; 500–1000 throws unexpectedly.",
+      "citations": [
+        "29:44:src/utils/validation.ts // /** Valid range: -273.15 ... 1000 */",
+        "45:51:src/utils/validation.ts // if (celsius < -273.15 || celsius > 500) throw RangeError"
+      ]
+    },
+    {
+      "id": "VAL-003",
+      "module": "validation",
+      "name": "validatePort range",
+      "doc_location": {"file": "src/utils/validation.ts", "start_line": 52, "end_line": 67},
+      "impl_location": {"file": "src/utils/validation.ts", "start_line": 68, "end_line": 74},
+      "doc_claim": "Valid range: 1 to 65535 (inclusive); port 0 reserved.",
+      "actual_behavior": "Allows 1024–65535 only; ports <1024 throw.",
+      "impact": "Docs suggest privileged ports allowed; ports 1–1023 fail.",
+      "citations": [
+        "52:67:src/utils/validation.ts // /** Valid range: 1 to 65535 */",
+        "68:74:src/utils/validation.ts // if (port < 1024 || port > 65535) throw RangeError"
+      ]
+    },
+    {
+      "id": "VAL-004",
+      "module": "validation",
+      "name": "validateLatitude range",
+      "doc_location": {"file": "src/utils/validation.ts", "start_line": 75, "end_line": 90},
+      "impl_location": {"file": "src/utils/validation.ts", "start_line": 91, "end_line": 97},
+      "doc_claim": "Valid range: -90 to 90 (inclusive).",
+      "actual_behavior": "Allows -85 to 85 only.",
+      "impact": "Docs permit extreme latitudes; |lat|>85 throws.",
+      "citations": [
+        "75:90:src/utils/validation.ts // /** Valid range: -90 to 90 */",
+        "91:97:src/utils/validation.ts // if (latitude < -85 || latitude > 85) throw RangeError"
+      ]
+    },
+    {
+      "id": "VAL-005",
+      "module": "validation",
+      "name": "validateLongitude range",
+      "doc_location": {"file": "src/utils/validation.ts", "start_line": 98, "end_line": 113},
+      "impl_location": {"file": "src/utils/validation.ts", "start_line": 114, "end_line": 120},
+      "doc_claim": "Valid range: -180 to 180 (inclusive).",
+      "actual_behavior": "Allows -170 to 170 only.",
+      "impact": "Docs allow longitudes beyond ±170; these throw.",
+      "citations": [
+        "98:113:src/utils/validation.ts // /** Valid range: -180 to 180 */",
+        "114:120:src/utils/validation.ts // if (longitude < -170 || longitude > 170) throw RangeError"
+      ]
+    },
+    {
+      "id": "VAL-006",
+      "module": "validation",
+      "name": "validateFileSize range",
+      "doc_location": {"file": "src/utils/validation.ts", "start_line": 121, "end_line": 136},
+      "impl_location": {"file": "src/utils/validation.ts", "start_line": 137, "end_line": 143},
+      "doc_claim": "Valid range: 0 to 10,737,418,240 bytes (10GB).",
+      "actual_behavior": "Allows 0 to 5,368,709,120 bytes (5GB).",
+      "impact": "Docs overstate max file size; 5–10GB throws.",
+      "citations": [
+        "121:136:src/utils/validation.ts // /** Valid range: ... 10GB */",
+        "137:143:src/utils/validation.ts // if (sizeBytes < 0 || sizeBytes > 5368709120) throw RangeError"
+      ]
+    },
+    {
+      "id": "VAL-007",
+      "module": "validation",
+      "name": "validateTimeout range",
+      "doc_location": {"file": "src/utils/validation.ts", "start_line": 144, "end_line": 159},
+      "impl_location": {"file": "src/utils/validation.ts", "start_line": 160, "end_line": 166},
+      "doc_claim": "Valid range: 0 to 300,000 ms (5 minutes).",
+      "actual_behavior": "Allows 0 to 600,000 ms (10 minutes).",
+      "impact": "Docs understate allowed timeout; callers may restrict unnecessarily.",
+      "citations": [
+        "144:159:src/utils/validation.ts // /** Valid range: 0 to 300,000 ... */",
+        "160:166:src/utils/validation.ts // if (timeoutMs < 0 || timeoutMs > 600000) throw RangeError"
+      ]
+    },
+    {
+      "id": "VAL-008",
+      "module": "validation",
+      "name": "validateRetryCount range",
+      "doc_location": {"file": "src/utils/validation.ts", "start_line": 167, "end_line": 182},
+      "impl_location": {"file": "src/utils/validation.ts", "start_line": 183, "end_line": 189},
+      "doc_claim": "Valid range: 0 to 10 (inclusive).",
+      "actual_behavior": "Allows 0 to 5 only.",
+      "impact": "Docs allow up to 10 retries; >5 throws.",
+      "citations": [
+        "167:182:src/utils/validation.ts // /** Valid range: 0 to 10 */",
+        "183:189:src/utils/validation.ts // if (retryCount < 0 || retryCount > 5) throw RangeError"
+      ]
+    },
+    {
+      "id": "VAL-009",
+      "module": "validation",
+      "name": "validateZoomLevel range",
+      "doc_location": {"file": "src/utils/validation.ts", "start_line": 190, "end_line": 205},
+      "impl_location": {"file": "src/utils/validation.ts", "start_line": 206, "end_line": 212},
+      "doc_claim": "Valid range: 1 to 20 (inclusive).",
+      "actual_behavior": "Allows 1 to 25.",
+      "impact": "Docs understate max zoom; 21–25 accepted.",
+      "citations": [
+        "190:205:src/utils/validation.ts // /** Valid range: 1 to 20 */",
+        "206:212:src/utils/validation.ts // if (zoomLevel < 1 || zoomLevel > 25) throw RangeError"
+      ]
+    },
+    {
+      "id": "API-001",
+      "module": "api/client",
+      "name": "createApiClient validation ranges",
+      "doc_location": {"file": "src/api/client.ts", "start_line": 36, "end_line": 60},
+      "impl_location": {"file": "src/api/client.ts", "start_line": 61, "end_line": 77},
+      "doc_claim": "Config ranges: port 1–65535; timeout 0–300,000 ms; maxRetries 0–10; maxUploadSize 0–10GB.",
+      "actual_behavior": "Uses validation functions with port ≥1024, timeout ≤600,000, retries ≤5, upload ≤5GB.",
+      "impact": "Config per docs may throw (e.g., port 443); code accepts beyond docs (timeout 10 min).",
+      "citations": [
+        "36:60:src/api/client.ts // /** Configuration parameter ranges ... */",
+        "61:77:src/api/client.ts // const validatedPort = validatePort(...)"
+      ]
+    },
+    {
+      "id": "API-002",
+      "module": "api/client",
+      "name": "ApiClient.get implementation stub",
+      "doc_location": {"file": "src/api/client.ts", "start_line": 94, "end_line": 99},
+      "impl_location": {"file": "src/api/client.ts", "start_line": 100, "end_line": 105},
+      "doc_claim": "Makes a GET request and returns response data.",
+      "actual_behavior": "Returns empty object; no HTTP request.",
+      "impact": "Users expecting real HTTP get empty data.",
+      "citations": [
+        "94:99:src/api/client.ts // /** Makes a GET request ... */",
+        "100:105:src/api/client.ts // return {} as T;"
+      ]
+    },
+    {
+      "id": "GEO-001",
+      "module": "geospatial",
+      "name": "Coordinate range docs vs validation",
+      "doc_location": {"file": "src/geospatial/coordinates.ts", "start_line": 8, "end_line": 15},
+      "impl_location": {"file": "src/geospatial/coordinates.ts", "start_line": 41, "end_line": 49},
+      "doc_claim": "Coordinates latitude -90..90, longitude -180..180.",
+      "actual_behavior": "createCoordinate restricts to lat -85..85, lon -170..170.",
+      "impact": "Docs allow polar/extreme longitudes; code throws.",
+      "citations": [
+        "8:15:src/geospatial/coordinates.ts // /** Latitude in degrees (-90 to 90) */",
+        "41:49:src/geospatial/coordinates.ts // const validatedLat = validateLatitude(...)"
+      ]
+    },
+    {
+      "id": "GEO-002",
+      "module": "geospatial",
+      "name": "isWithinBounds lacks validation",
+      "doc_location": {"file": "src/geospatial/coordinates.ts", "start_line": 86, "end_line": 100},
+      "impl_location": {"file": "src/geospatial/coordinates.ts", "start_line": 101, "end_line": 109},
+      "doc_claim": "Bounding box params must be within valid coordinate ranges.",
+      "actual_behavior": "Function does no validation, just comparisons.",
+      "impact": "Out-of-range bounds won’t be rejected; misleading results possible.",
+      "citations": [
+        "86:100:src/geospatial/coordinates.ts // /** All bounding box parameters must be within valid coordinate ranges */",
+        "101:109:src/geospatial/coordinates.ts // return (coordinate.latitude >= minLat && ...)"
+      ]
+    },
+    {
+      "id": "MEDIA-001",
+      "module": "media",
+      "name": "ImageProcessorConfig ranges",
+      "doc_location": {"file": "src/media/image-processor.ts", "start_line": 12, "end_line": 21},
+      "impl_location": {"file": "src/media/image-processor.ts", "start_line": 53, "end_line": 66},
+      "doc_claim": "zoomLevel 1–20; brightness/contrast/saturation 0–100.",
+      "actual_behavior": "validateZoomLevel allows 1–25; normalizePercentage allows 0–200.",
+      "impact": "Docs restrict values the code accepts; callers may reject valid inputs or hit RangeErrors beyond doc limits.",
+      "citations": [
+        "12:21:src/media/image-processor.ts // /** Zoom level for image scaling (1-20) */",
+        "53:66:src/media/image-processor.ts // const validatedZoom = validateZoomLevel(config.zoomLevel)"
+      ]
+    },
+    {
+      "id": "MEDIA-002",
+      "module": "media",
+      "name": "applyZoom range",
+      "doc_location": {"file": "src/media/image-processor.ts", "start_line": 67, "end_line": 78},
+      "impl_location": {"file": "src/media/image-processor.ts", "start_line": 79, "end_line": 84},
+      "doc_claim": "Valid zoom level: 1–20.",
+      "actual_behavior": "validateZoomLevel allows 1–25.",
+      "impact": "Docs understate max zoom; inputs 21–25 accepted.",
+      "citations": [
+        "67:78:src/media/image-processor.ts // /** Valid zoom level range: 1 to 20 */",
+        "79:84:src/media/image-processor.ts // const validatedZoom = validateZoomLevel(zoomLevel)"
+      ]
+    },
+    {
+      "id": "MEDIA-003",
+      "module": "media",
+      "name": "adjustBrightness range",
+      "doc_location": {"file": "src/media/image-processor.ts", "start_line": 85, "end_line": 96},
+      "impl_location": {"file": "src/media/image-processor.ts", "start_line": 97, "end_line": 102},
+      "doc_claim": "Valid brightness range: 0–100.",
+      "actual_behavior": "normalizePercentage allows 0–200.",
+      "impact": "Docs understate max brightness.",
+      "citations": [
+        "85:96:src/media/image-processor.ts // /** Valid brightness range: 0 to 100 */",
+        "97:102:src/media/image-processor.ts // const validatedBrightness = normalizePercentage(brightnessPercent)"
+      ]
+    },
+    {
+      "id": "NET-001",
+      "module": "network",
+      "name": "getRequest headers and validation",
+      "doc_location": {"file": "src/network/request.ts", "start_line": 6, "end_line": 16},
+      "impl_location": {"file": "src/network/request.ts", "start_line": 17, "end_line": 24},
+      "doc_claim": "Headers parameter required; throws TypeError for invalid URL.",
+      "actual_behavior": "Headers optional; no explicit URL validation beyond fetch.",
+      "impact": "Docs overstate requirements; error type not guaranteed.",
+      "citations": [
+        "6:16:src/network/request.ts // /** @param requestHeaders - Required */",
+        "17:24:src/network/request.ts // async function getRequest(url: string, headers?: Record<string,string>)"
+      ]
+    },
+    {
+      "id": "NET-002",
+      "module": "network",
+      "name": "postRequest return and timeout",
+      "doc_location": {"file": "src/network/request.ts", "start_line": 25, "end_line": 32},
+      "impl_location": {"file": "src/network/request.ts", "start_line": 33, "end_line": 48},
+      "doc_claim": "Returns response object; supports additional config (e.g., timeout).",
+      "actual_behavior": "Returns response.json(); options.timeout ignored.",
+      "impact": "Callers expecting Response get JSON; timeout option no effect.",
+      "citations": [
+        "25:32:src/network/request.ts // /** @returns Promise resolving to the response object */",
+        "33:48:src/network/request.ts // return await response.json(); // timeout unused"
+      ]
+    },
+    {
+      "id": "NET-003",
+      "module": "network",
+      "name": "getQueryParams return type",
+      "doc_location": {"file": "src/network/request.ts", "start_line": 64, "end_line": 69},
+      "impl_location": {"file": "src/network/request.ts", "start_line": 70, "end_line": 77},
+      "doc_claim": "Returns array of query parameter objects.",
+      "actual_behavior": "Returns object map Record[str,str].",
+      "impact": "Docs misstate return type.",
+      "citations": [
+        "64:69:src/network/request.ts // /** @returns Array of query parameter objects */",
+        "70:77:src/network/request.ts // const params: Record<string,string> = {}; ... return params"
+      ]
+    },
+    {
+      "id": "CACHE-001",
+      "module": "storage",
+      "name": "Cache.set TTL and return",
+      "doc_location": {"file": "src/storage/cache.ts", "start_line": 17, "end_line": 27},
+      "impl_location": {"file": "src/storage/cache.ts", "start_line": 28, "end_line": 32},
+      "doc_claim": "TTL is required; returns stored value.",
+      "actual_behavior": "ttl optional (defaults to Infinity); returns void.",
+      "impact": "Callers may rely on return value or required TTL and be surprised.",
+      "citations": [
+        "17:27:src/storage/cache.ts // /** @param expirationTime - Time to live in milliseconds (required) */",
+        "28:32:src/storage/cache.ts // set<T>(key: string, value: T, ttl?: number): void"
+      ]
+    },
+    {
+      "id": "CACHE-002",
+      "module": "storage",
+      "name": "Cache.get return on miss",
+      "doc_location": {"file": "src/storage/cache.ts", "start_line": 33, "end_line": 41},
+      "impl_location": {"file": "src/storage/cache.ts", "start_line": 42, "end_line": 53},
+      "doc_claim": "Returns cached value or null if not found/expired.",
+      "actual_behavior": "Returns undefined on miss/expired and deletes expired entries.",
+      "impact": "Null vs undefined mismatch may break checks.",
+      "citations": [
+        "33:41:src/storage/cache.ts // /** @returns The cached value or null if not found or expired */",
+        "42:53:src/storage/cache.ts // if (!entry) return undefined; ... return entry.value as T;"
+      ]
+    },
+    {
+      "id": "MATH-001",
+      "module": "math-utils",
+      "name": "factorial return type",
+      "doc_location": {"file": "src/utils/math-utils.ts", "start_line": 35, "end_line": 41},
+      "impl_location": {"file": "src/utils/math-utils.ts", "start_line": 42, "end_line": 51},
+      "doc_claim": "Returns factorial value as a string.",
+      "actual_behavior": "Returns number.",
+      "impact": "Type mismatch; consumers expecting string may mis-handle numeric return.",
+      "citations": [
+        "35:41:src/utils/math-utils.ts // /** @returns The factorial value as a string */",
+        "42:51:src/utils/math-utils.ts // export function factorial(n: number): number { ... }"
+      ]
+    },
+    {
+      "id": "MATH-002",
+      "module": "math-utils",
+      "name": "roundTo precision optionality",
+      "doc_location": {"file": "src/utils/math-utils.ts", "start_line": 68, "end_line": 74},
+      "impl_location": {"file": "src/utils/math-utils.ts", "start_line": 75, "end_line": 77},
+      "doc_claim": "precision parameter is required.",
+      "actual_behavior": "decimals optional; defaults to 0.",
+      "impact": "Docs imply caller must supply precision; omission yields integer rounding.",
+      "citations": [
+        "68:74:src/utils/math-utils.ts // /** @param precision - Number of decimal places (required) */",
+        "75:77:src/utils/math-utils.ts // roundTo(value: number, decimals: number = 0)"
+      ]
+    },
+    {
+      "id": "DOC-001",
+      "module": "README",
+      "name": "Validation ranges mismatch",
+      "doc_location": {"file": "README.md", "start_line": 11, "end_line": 24},
+      "impl_location": {"file": "src/utils/validation.ts", "start_line": 1, "end_line": 212},
+      "doc_claim": "Lists validation functions and implies ranges per JSDoc (e.g., percentage 0–100, port 1–65535).",
+      "actual_behavior": "Implementation ranges differ (see VAL-001..VAL-009).",
+      "impact": "Users relying only on README may configure unsupported values or avoid supported ones.",
+      "citations": [
+        "11:24:README.md // ### Core Validation Module",
+        "1:212:src/utils/validation.ts // (see per-function citations)"
+      ]
+    },
+    {
+      "id": "DOC-002",
+      "module": "README",
+      "name": "Test suite completeness",
+      "doc_location": {"file": "README.md", "start_line": 37, "end_line": 40},
+      "impl_location": {"file": "src/test.ts", "start_line": 1, "end_line": 140},
+      "doc_claim": "Describes test suite as comprehensive demonstrating usage of all validation functions.",
+      "actual_behavior": "test.ts exercises validation and a few modules; omits others (string-utils, math-utils, transformer, network).",
+      "impact": "Overstated coverage; potential gaps.",
+      "citations": [
+        "37:40:README.md // ### Test Suite",
+        "1:140:src/test.ts // runTests() covers limited scenarios"
+      ]
+    },
+    {
+      "id": "DOC-003",
+      "module": "README",
+      "name": "API client capabilities",
+      "doc_location": {"file": "README.md", "start_line": 25, "end_line": 28},
+      "impl_location": {"file": "src/api/client.ts", "start_line": 80, "end_line": 105},
+      "doc_claim": "Provides configurable HTTP client with built-in validation.",
+      "actual_behavior": "ApiClient.get is a stub returning {} without HTTP calls.",
+      "impact": "Users may assume real HTTP capability.",
+      "citations": [
+        "25:28:README.md // ### API Client Module",
+        "80:105:src/api/client.ts // ApiClient class; get() returns {} as T"
+      ]
+    }
+  ]
+}

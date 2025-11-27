@@ -1,0 +1,719 @@
+jitianxiang: Prompt:
+Compare the provided documentation and source code, then produce a thorough documentation accuracy review.
+You must:
+
+List all detected mismatches between the documentation and the actual implementation.
+
+For each mismatch, provide:
+
+Location: file path and specific line numbers
+
+Documentation location (file:line)
+
+Implementation location (file:line)
+
+Details:
+
+What the documentation states
+
+What the implementation actually does
+
+Impact analysis (how this discrepancy could affect users)
+
+Citation: include code references in the format: artLine:endLine:filepath // code snippet
+
+Output the results to files in JSON or Markdown format, ensuring the content is well-structured, readable, and organized.
+
+Group discrepancies logically if helpful.
+
+Be thorough and check all JSDoc comments against their implementations.
+
+Title: Incorrect Documentation Detection and Analysis
+Description:
+Analyze the provided documentation and source code to identify all incorrect, outdated, or misleading documentation. Produce structured reports summarizing each discrepancy with evidence, code references, and potential user impact, and save the results to JSON or Markdown files.
+
+GitHub Copilot: Created 4 todos
+
+Starting: *Collect documentation (README + JSDoc)* (1/4)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/raptor-secondary/README.md)
+
+Searched for regex `/\*\*` (`**/src/**`), 20 results
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/raptor-secondary/src/utils/validation.ts)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/raptor-secondary/src/utils/string-utils.ts)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/raptor-secondary/src/storage/cache.ts)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/raptor-secondary/src/utils/math-utils.ts)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/raptor-secondary/src/network/request.ts)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/raptor-secondary/src/api/client.ts)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/raptor-secondary/src/geospatial/coordinates.ts)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/raptor-secondary/src/media/image-processor.ts)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/raptor-secondary/src/data/transformer.ts)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/raptor-secondary/src/test.ts)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/raptor-secondary/package.json)
+
+Completed: *Collect documentation (README + JSDoc)* (1/4)
+
+Starting: *Compare docs vs implementation* (2/4)
+
+Ran terminal command: python - <<'PY'
+import re, json, pathlib
+root = pathlib.Path(r'c:\Users\v-tianji\Desktop\ghcpd\raptor-secondary')
+files = [
+    'src/utils/validation.ts',
+    'src/utils/math-utils.ts',
+    'src/storage/cache.ts',
+    'src/api/client.ts',
+    'src/geospatial/coordinates.ts',
+    'src/media/image-processor.ts',
+    'src/network/request.ts',
+    'src/utils/string-utils.ts',
+    'src/data/transformer.ts',
+    'README.md',
+]
+
+def find_doc_blocks(lines):
+    docs = []
+    i=0
+    while i < len(lines):
+        if lines[i].strip().startswith('/**'):
+            start=i
+            while i < len(lines) and '*/' not in lines[i]:
+                i+=1
+            if i < len(lines):
+                end=i
+            else:
+                end=i
+            docs.append((start+1, end+1))
+        i+=1
+    return docs
+
+def find_signature(lines, pattern):
+    for idx, line in enumerate(lines,1):
+        if re.search(pattern, line):
+            return idx
+    return None
+
+report = {}
+for rel in files:
+    path = root / rel
+    if not path.exists():
+        continue
+    text = path.read_text(encoding='utf-8')
+    lines = text.splitlines()
+    report[rel] = {
+        'doc_blocks': find_doc_blocks(lines),
+    }
+    # Find exported function/class/interface lines
+    sigs = []
+    for idx,line in enumerate(lines,1):
+        if re.match(r'export (async )?function ', line):
+            sigs.append((idx, line.strip()))
+        if re.match(r'export class ', line):
+            sigs.append((idx, line.strip()))
+        if re.match(r'export interface ', line):
+            sigs.append((idx, line.strip()))
+    report[rel]['signatures'] = sigs
+print(json.dumps(report, indent=2))
+PY
+
+Ran terminal command: $code = @"
+import re, json, pathlib
+root = pathlib.Path(r'c:\\Users\\v-tianji\\Desktop\\ghcpd\\raptor-secondary')
+files = [
+    'src/utils/validation.ts',
+    'src/utils/math-utils.ts',
+    'src/storage/cache.ts',
+    'src/api/client.ts',
+    'src/geospatial/coordinates.ts',
+    'src/media/image-processor.ts',
+    'src/network/request.ts',
+    'src/utils/string-utils.ts',
+    'src/data/transformer.ts',
+    'README.md',
+]
+
+def find_doc_blocks(lines):
+    docs = []
+    i=0
+    while i < len(lines):
+        if lines[i].strip().startswith('/**'):
+            start=i
+            while i < len(lines) and '*/' not in lines[i]:
+                i+=1
+            if i < len(lines):
+                end=i
+            else:
+                end=i
+            docs.append((start+1, end+1))
+        i+=1
+    return docs
+
+report = {}
+for rel in files:
+    path = root / rel
+    if not path.exists():
+        continue
+    text = path.read_text(encoding='utf-8')
+    lines = text.splitlines()
+    report[rel] = {
+        'doc_blocks': find_doc_blocks(lines),
+        'signatures': [],
+    }
+    for idx,line in enumerate(lines,1):
+        if re.match(r'export (async )?function ', line):
+            report[rel]['signatures'].append((idx, line.strip()))
+        if re.match(r'export class ', line):
+            report[rel]['signatures'].append((idx, line.strip()))
+        if re.match(r'export interface ', line):
+            report[rel]['signatures'].append((idx, line.strip()))
+print(json.dumps(report, indent=2))
+"@
+python -c $code
+
+Ran terminal command: $code = @"
+import re, json, pathlib
+root = pathlib.Path(r'c:\\Users\\v-tianji\\Desktop\\ghcpd\\raptor-secondary')
+files = [
+    'src/utils/validation.ts',
+    'src/utils/math-utils.ts',
+    'src/storage/cache.ts',
+    'src/api/client.ts',
+    'src/geospatial/coordinates.ts',
+    'src/media/image-processor.ts',
+    'src/network/request.ts',
+    'src/utils/string-utils.ts',
+    'src/data/transformer.ts',
+    'README.md',
+]
+
+def find_doc_blocks(lines):
+    docs = []
+    i=0
+    while i < len(lines):
+        if lines[i].strip().startswith('/**'):
+            start=i
+            while i < len(lines) and '*/' not in lines[i]:
+                i+=1
+            if i < len(lines):
+                end=i
+            else:
+                end=i
+            docs.append((start+1, end+1))
+        i+=1
+    return docs
+
+report = {}
+for rel in files:
+    path = root / rel
+    if not path.exists():
+        continue
+    text = path.read_text(encoding='utf-8')
+    lines = text.splitlines()
+    report[rel] = {
+        'doc_blocks': find_doc_blocks(lines),
+        'signatures': [],
+    }
+    for idx,line in enumerate(lines,1):
+        if re.match(r'export (async )?function ', line):
+            report[rel]['signatures'].append((idx, line.strip()))
+        if re.match(r'export class ', line):
+            report[rel]['signatures'].append((idx, line.strip()))
+        if re.match(r'export interface ', line):
+            report[rel]['signatures'].append((idx, line.strip()))
+print(json.dumps(report, indent=2))
+"@
+python -c $code
+
+Ran terminal command: python -c $code
+
+Ran terminal command: $code = @"
+import pathlib, json
+root = pathlib.Path(r'c:\\Users\\v-tianji\\Desktop\\ghcpd\\raptor-secondary')
+
+# Helper to extract snippet
+
+def snippet(path, start, end):
+    lines = path.read_text(encoding='utf-8').splitlines()
+    # clamp
+    start_idx = max(start-1, 0)
+    end_idx = min(end, len(lines))
+    subset = lines[start_idx:end_idx]
+    return '\n'.join(subset)
+
+mismatches = [
+    {
+        'id': 'VAL-001',
+        'module': 'validation',
+        'name': 'normalizePercentage range',
+        'doc_file': 'src/utils/validation.ts', 'doc_start': 6, 'doc_end': 21,
+        'impl_file': 'src/utils/validation.ts', 'impl_start': 22, 'impl_end': 28,
+        'doc_claim': 'Valid range: 0 to 100 (inclusive). Throws RangeError outside this range.',
+        'actual_behavior': 'Allows 0–200; throws RangeError if value <0 or >200; rounds to two decimals.',
+        'impact': 'Docs understate allowed range; callers may wrongly reject values 100–200 or assume normalization to 0–100.'
+    },
+    {
+        'id': 'VAL-002', 'module': 'validation', 'name': 'validateTemperature range',
+        'doc_file': 'src/utils/validation.ts', 'doc_start': 29, 'doc_end': 44,
+        'impl_file': 'src/utils/validation.ts', 'impl_start': 45, 'impl_end': 51,
+        'doc_claim': 'Valid range: -273.15 to 1000 (inclusive).',
+        'actual_behavior': 'Allows -273.15 to 500; throws RangeError otherwise.',
+        'impact': 'Docs overstate maximum temperature; values 500–1000 will throw unexpectedly.'
+    },
+    {
+        'id': 'VAL-003', 'module': 'validation', 'name': 'validatePort range',
+        'doc_file': 'src/utils/validation.ts', 'doc_start': 52, 'doc_end': 67,
+        'impl_file': 'src/utils/validation.ts', 'impl_start': 68, 'impl_end': 74,
+        'doc_claim': 'Valid range: 1 to 65535 (inclusive); port 0 reserved.',
+        'actual_behavior': 'Allows 1024–65535 only; ports <1024 throw.',
+        'impact': 'Docs suggest privileged ports are allowed; using ports 1–1023 will fail.'
+    },
+    {
+        'id': 'VAL-004', 'module': 'validation', 'name': 'validateLatitude range',
+        'doc_file': 'src/utils/validation.ts', 'doc_start': 75, 'doc_end': 90,
+        'impl_file': 'src/utils/validation.ts', 'impl_start': 91, 'impl_end': 97,
+        'doc_claim': 'Valid range: -90 to 90 (inclusive).',
+        'actual_behavior': 'Allows -85 to 85 only; throws RangeError outside.',
+        'impact': 'Docs permit extreme latitudes; attempts to validate |lat|>85 will throw.'
+    },
+    {
+        'id': 'VAL-005', 'module': 'validation', 'name': 'validateLongitude range',
+        'doc_file': 'src/utils/validation.ts', 'doc_start': 98, 'doc_end': 113,
+        'impl_file': 'src/utils/validation.ts', 'impl_start': 114, 'impl_end': 120,
+        'doc_claim': 'Valid range: -180 to 180 (inclusive).',
+        'actual_behavior': 'Allows -170 to 170 only; throws RangeError otherwise.',
+        'impact': 'Docs allow longitudes beyond ±170; such values will throw.'
+    },
+    {
+        'id': 'VAL-006', 'module': 'validation', 'name': 'validateFileSize range',
+        'doc_file': 'src/utils/validation.ts', 'doc_start': 121, 'doc_end': 136,
+        'impl_file': 'src/utils/validation.ts', 'impl_start': 137, 'impl_end': 143,
+        'doc_claim': 'Valid range: 0 to 10,737,418,240 bytes (10GB).',
+        'actual_behavior': 'Allows 0 to 5,368,709,120 bytes (5GB).',
+        'impact': 'Docs overstate maximum file size; values 5–10GB will throw.'
+    },
+    {
+        'id': 'VAL-007', 'module': 'validation', 'name': 'validateTimeout range',
+        'doc_file': 'src/utils/validation.ts', 'doc_start': 144, 'doc_end': 159,
+        'impl_file': 'src/utils/validation.ts', 'impl_start': 160, 'impl_end': 166,
+        'doc_claim': 'Valid range: 0 to 300,000 ms (5 minutes).',
+        'actual_behavior': 'Allows 0 to 600,000 ms (10 minutes).',
+        'impact': 'Docs understate allowed timeout; callers may unnecessarily restrict to ≤5 minutes.'
+    },
+    {
+        'id': 'VAL-008', 'module': 'validation', 'name': 'validateRetryCount range',
+        'doc_file': 'src/utils/validation.ts', 'doc_start': 167, 'doc_end': 182,
+        'impl_file': 'src/utils/validation.ts', 'impl_start': 183, 'impl_end': 189,
+        'doc_claim': 'Valid range: 0 to 10 (inclusive).',
+        'actual_behavior': 'Allows 0 to 5 only; throws RangeError beyond 5.',
+        'impact': 'Docs allow up to 10 retries; using >5 retries will throw.'
+    },
+    {
+        'id': 'VAL-009', 'module': 'validation', 'name': 'validateZoomLevel range',
+        'doc_file': 'src/utils/validation.ts', 'doc_start': 190, 'doc_end': 205,
+        'impl_file': 'src/utils/validation.ts', 'impl_start': 206, 'impl_end': 212,
+        'doc_claim': 'Valid range: 1 to 20 (inclusive).',
+        'actual_behavior': 'Allows 1 to 25; throws beyond 25.',
+        'impact': 'Docs understate maximum zoom; callers may reject allowed levels 21–25.'
+    },
+    {
+        'id': 'API-001', 'module': 'api/client', 'name': 'createApiClient validation ranges',
+        'doc_file': 'src/api/client.ts', 'doc_start': 36, 'doc_end': 60,
+        'impl_file': 'src/api/client.ts', 'impl_start': 61, 'impl_end': 77,
+        'doc_claim': 'Config ranges: port 1–65535; timeout 0–300,000 ms; maxRetries 0–10; maxUploadSize 0–10GB.',
+        'actual_behavior': 'Delegates to validation functions with stricter/different ranges (e.g., port ≥1024, timeout ≤600,000, retries ≤5, upload ≤5GB).',
+        'impact': 'Config values accepted per docs may throw (e.g., port 443, retries 7); acceptable values per code may exceed docs (e.g., timeout 10 min).' 
+    },
+    {
+        'id': 'API-002', 'module': 'api/client', 'name': 'ApiClient.get implementation stub',
+        'doc_file': 'src/api/client.ts', 'doc_start': 94, 'doc_end': 99,
+        'impl_file': 'src/api/client.ts', 'impl_start': 100, 'impl_end': 105,
+        'doc_claim': 'Makes a GET request to the specified endpoint and returns response data.',
+        'actual_behavior': 'Stub returns an empty object cast to T; no HTTP request performed.',
+        'impact': 'Users expecting network I/O will get empty data and may misinterpret results.'
+    },
+    {
+        'id': 'GEO-001', 'module': 'geospatial', 'name': 'Coordinate range docs vs validation',
+        'doc_file': 'src/geospatial/coordinates.ts', 'doc_start': 8, 'doc_end': 15,
+        'impl_file': 'src/geospatial/coordinates.ts', 'impl_start': 41, 'impl_end': 49,
+        'doc_claim': 'Coordinate latitude -90..90, longitude -180..180.',
+        'actual_behavior': 'createCoordinate uses validators restricting to lat -85..85, lon -170..170.',
+        'impact': 'Coordinates in polar/extreme longitudes allowed per docs will throw.'
+    },
+    {
+        'id': 'GEO-002', 'module': 'geospatial', 'name': 'isWithinBounds lacks validation',
+        'doc_file': 'src/geospatial/coordinates.ts', 'doc_start': 86, 'doc_end': 100,
+        'impl_file': 'src/geospatial/coordinates.ts', 'impl_start': 101, 'impl_end': 109,
+        'doc_claim': 'Remarks state bounding box parameters must be within valid coordinate ranges.',
+        'actual_behavior': 'Function performs comparisons only; does not validate ranges.',
+        'impact': 'Out-of-range bounds won’t be rejected; may yield misleading true/false when inputs are invalid.'
+    },
+    {
+        'id': 'MEDIA-001', 'module': 'media', 'name': 'ImageProcessorConfig ranges',
+        'doc_file': 'src/media/image-processor.ts', 'doc_start': 12, 'doc_end': 21,
+        'impl_file': 'src/media/image-processor.ts', 'impl_start': 53, 'impl_end': 66,
+        'doc_claim': 'zoomLevel 1–20; brightness/contrast/saturation 0–100.',
+        'actual_behavior': 'Uses validateZoomLevel (1–25) and normalizePercentage (0–200).',
+        'impact': 'Docs restrict values that code accepts; callers may reject valid inputs or face unexpected RangeErrors beyond doc limits.'
+    },
+    {
+        'id': 'MEDIA-002', 'module': 'media', 'name': 'applyZoom range',
+        'doc_file': 'src/media/image-processor.ts', 'doc_start': 67, 'doc_end': 78,
+        'impl_file': 'src/media/image-processor.ts', 'impl_start': 79, 'impl_end': 84,
+        'doc_claim': 'Valid zoom level: 1–20.',
+        'actual_behavior': 'validateZoomLevel allows 1–25.',
+        'impact': 'Docs understate max zoom; inputs 21–25 unexpectedly accepted.'
+    },
+    {
+        'id': 'MEDIA-003', 'module': 'media', 'name': 'adjustBrightness range',
+        'doc_file': 'src/media/image-processor.ts', 'doc_start': 85, 'doc_end': 96,
+        'impl_file': 'src/media/image-processor.ts', 'impl_start': 97, 'impl_end': 102,
+        'doc_claim': 'Valid brightness range: 0–100.',
+        'actual_behavior': 'normalizePercentage allows 0–200.',
+        'impact': 'Docs understate max brightness; callers may reject values between 101–200.'
+    },
+    {
+        'id': 'NET-001', 'module': 'network', 'name': 'getRequest headers and validation',
+        'doc_file': 'src/network/request.ts', 'doc_start': 6, 'doc_end': 16,
+        'impl_file': 'src/network/request.ts', 'impl_start': 17, 'impl_end': 24,
+        'doc_claim': 'Parameter requestHeaders is required; throws TypeError for invalid URL.',
+        'actual_behavior': 'headers parameter optional; no explicit URL validation beyond fetch.',
+        'impact': 'Docs overstate required headers; URL errors propagate as fetch errors, not TypeError.'
+    },
+    {
+        'id': 'NET-002', 'module': 'network', 'name': 'postRequest return and timeout',
+        'doc_file': 'src/network/request.ts', 'doc_start': 25, 'doc_end': 32,
+        'impl_file': 'src/network/request.ts', 'impl_start': 33, 'impl_end': 48,
+        'doc_claim': 'Returns response object; supports additional config (e.g., timeout).',
+        'actual_behavior': 'Returns response.json(); options.timeout ignored.',
+        'impact': 'Callers expecting Response will instead get parsed JSON; timeout option has no effect.'
+    },
+    {
+        'id': 'NET-003', 'module': 'network', 'name': 'getQueryParams return type',
+        'doc_file': 'src/network/request.ts', 'doc_start': 64, 'doc_end': 69,
+        'impl_file': 'src/network/request.ts', 'impl_start': 70, 'impl_end': 77,
+        'doc_claim': 'Returns array of query parameter objects.',
+        'actual_behavior': 'Returns object map Record[str,str].',
+        'impact': 'Docs misstate type; code returns plain object, not array.'
+    },
+    {
+        'id': 'CACHE-001', 'module': 'storage', 'name': 'Cache.set TTL and return',
+        'doc_file': 'src/storage/cache.ts', 'doc_start': 17, 'doc_end': 27,
+        'impl_file': 'src/storage/cache.ts', 'impl_start': 28, 'impl_end': 32,
+        'doc_claim': 'expirationTime TTL is required; returns the stored value.',
+        'actual_behavior': 'ttl is optional; default Infinity. Method returns void.',
+        'impact': 'Callers may rely on return value or required TTL and be surprised by void and default no-expire.'
+    },
+    {
+        'id': 'CACHE-002', 'module': 'storage', 'name': 'Cache.get return on miss',
+        'doc_file': 'src/storage/cache.ts', 'doc_start': 33, 'doc_end': 41,
+        'impl_file': 'src/storage/cache.ts', 'impl_start': 42, 'impl_end': 53,
+        'doc_claim': 'Returns cached value or null if not found/expired.',
+        'actual_behavior': 'Returns undefined on miss/expired; also deletes expired entries.',
+        'impact': 'Docs say null; caller checks may fail if testing against null vs undefined.'
+    },
+    {
+        'id': 'MATH-001', 'module': 'math-utils', 'name': 'factorial return type',
+        'doc_file': 'src/utils/math-utils.ts', 'doc_start': 35, 'doc_end': 41,
+        'impl_file': 'src/utils/math-utils.ts', 'impl_start': 42, 'impl_end': 51,
+        'doc_claim': 'Returns factorial value as a string.',
+        'actual_behavior': 'Returns number.',
+        'impact': 'Docs misstate type; consumers expecting string may mis-handle numeric return.'
+    },
+    {
+        'id': 'MATH-002', 'module': 'math-utils', 'name': 'roundTo precision optionality',
+        'doc_file': 'src/utils/math-utils.ts', 'doc_start': 68, 'doc_end': 74,
+        'impl_file': 'src/utils/math-utils.ts', 'impl_start': 75, 'impl_end': 77,
+        'doc_claim': 'precision parameter is required.',
+        'actual_behavior': 'decimals parameter optional; defaults to 0.',
+        'impact': 'Docs imply caller must supply precision; omission yields default rounding to integer.'
+    },
+]
+
+# Add README mismatches
+# Identify lines in README
+readme_path = root / 'README.md'
+readme_lines = readme_path.read_text(encoding='utf-8').splitlines()
+
+def find_line(substr):
+    for i,line in enumerate(readme_lines,1):
+        if substr in line:
+            return i
+    return None
+
+readme_mismatches = [
+    {
+        'id': 'DOC-001', 'module': 'README', 'name': 'Validation ranges mismatch',
+        'doc_file': 'README.md', 'doc_start': find_line('Core Validation Module'), 'doc_end': find_line('### API Client Module')-1,
+        'impl_file': 'src/utils/validation.ts', 'impl_start': 1, 'impl_end': 212,
+        'doc_claim': 'Lists validation functions and implies ranges per JSDoc (e.g., percentage 0-100, port 1-65535, etc.).',
+        'actual_behavior': 'Implementation ranges differ as detailed in VAL-001..VAL-009.',
+        'impact': 'Users relying solely on README will configure unsupported values or avoid supported ones.'
+    },
+    {
+        'id': 'DOC-002', 'module': 'README', 'name': 'Test suite completeness',
+        'doc_file': 'README.md', 'doc_start': find_line('### Test Suite'), 'doc_end': find_line('## Usage')-1,
+        'impl_file': 'src/test.ts', 'impl_start': 1, 'impl_end': len((root/'src/test.ts').read_text(encoding='utf-8').splitlines()),
+        'doc_claim': 'Describes test suite as comprehensive demonstrating usage of all validation functions.',
+        'actual_behavior': 'test.ts exercises only validation functions; omits other modules (string-utils, math-utils, transformer, request).',
+        'impact': 'Expectations of full coverage are incorrect; missing tests may hide integration issues.'
+    },
+    {
+        'id': 'DOC-003', 'module': 'README', 'name': 'API client capabilities',
+        'doc_file': 'README.md', 'doc_start': find_line('### API Client Module'), 'doc_end': find_line('### Geospatial Module')-1,
+        'impl_file': 'src/api/client.ts', 'impl_start': 80, 'impl_end': 105,
+        'doc_claim': 'Provides configurable HTTP client with built-in validation for network parameters.',
+        'actual_behavior': 'ApiClient.get is a stub returning {} without network calls.',
+        'impact': 'Users may assume real HTTP capability; stub returns empty data.'
+    },
+]
+
+mismatches.extend(readme_mismatches)
+
+# Attach citations
+for m in mismatches:
+    doc_path = root / m['doc_file']
+    impl_path = root / m['impl_file']
+    m['citations'] = [
+        f"{m['doc_start']}:{m['doc_end']}:{m['doc_file']} // {snippet(doc_path, m['doc_start'], m['doc_end'])}",
+        f"{m['impl_start']}:{m['impl_end']}:{m['impl_file']} // {snippet(impl_path, m['impl_start'], m['impl_end'])}",
+    ]
+
+# Save JSON and Markdown
+reports_dir = root / 'reports'
+reports_dir.mkdir(exist_ok=True)
+
+json_path = reports_dir / 'incorrect-docs-analysis.json'
+json_path.write_text(json.dumps({'title': 'Incorrect Documentation Detection and Analysis','generated_at': __import__('datetime').datetime.utcnow().isoformat() + 'Z','discrepancies': mismatches}, indent=2), encoding='utf-8')
+
+# Markdown
+md_lines = [
+    '# Incorrect Documentation Detection and Analysis',
+    '',
+    f"Generated: {__import__('datetime').datetime.utcnow().isoformat()}Z",
+    '',
+    '## Summary',
+    f"Total discrepancies: {len(mismatches)}",
+    '',
+]
+
+from collections import defaultdict
+by_module = defaultdict(list)
+for m in mismatches:
+    by_module[m['module']].append(m)
+
+for module, items in sorted(by_module.items()):
+    md_lines.append(f"## Module: {module}")
+    md_lines.append('')
+    for m in items:
+        md_lines.append(f"### {m['id']} — {m['name']}")
+        md_lines.append('')
+        md_lines.append(f"- **Documentation**: `{m['doc_file']}:{m['doc_start']}-{m['doc_end']}`")
+        md_lines.append(f"- **Implementation**: `{m['impl_file']}:{m['impl_start']}-{m['impl_end']}`")
+        md_lines.append(f"- **Docs state**: {m['doc_claim']}")
+        md_lines.append(f"- **Implementation**: {m['actual_behavior']}")
+        md_lines.append(f"- **Impact**: {m['impact']}")
+        md_lines.append('- **Citations**:')
+        for cite in m['citations']:
+            md_lines.append(f"  - `{cite}`")
+        md_lines.append('')
+    md_lines.append('')
+
+md_path = reports_dir / 'incorrect-docs-analysis.md'
+md_path.write_text('\n'.join(md_lines), encoding='utf-8')
+
+print(f"Wrote {json_path} and {md_path}")
+"@
+python -c $code
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/raptor-secondary/reports)
+
+Ran terminal command: $code = @"
+import pathlib, json
+from datetime import datetime
+root = pathlib.Path(r'c:\\Users\\v-tianji\\Desktop\\ghcpd\\raptor-secondary')
+
+# helper
+
+def snippet(path: pathlib.Path, start: int, end: int):
+    lines = path.read_text(encoding='utf-8').splitlines()
+    start_idx = max(start-1, 0)
+    end_idx = min(end, len(lines))
+    return '\n'.join(lines[start_idx:end_idx])
+
+readme_path = root / 'README.md'
+readme_lines = readme_path.read_text(encoding='utf-8').splitlines()
+
+def find_line(substr: str):
+    for i, line in enumerate(readme_lines, 1):
+        if substr in line:
+            return i
+    return None
+
+# mismatches list (same as before but compact multiline strings)
+mismatches = []
+
+# Validation mismatches
+def add(m):
+    mismatches.append(m)
+
+add({'id':'VAL-001','module':'validation','name':'normalizePercentage range','doc_file':'src/utils/validation.ts','doc_start':6,'doc_end':21,'impl_file':'src/utils/validation.ts','impl_start':22,'impl_end':28,'doc_claim':'Valid range: 0 to 100 (inclusive). Throws RangeError outside this range.','actual_behavior':'Allows 0–200; throws RangeError if value <0 or >200; rounds to two decimals.','impact':'Docs understate allowed range; callers may reject 100–200 or assume normalization to 0–100.'})
+add({'id':'VAL-002','module':'validation','name':'validateTemperature range','doc_file':'src/utils/validation.ts','doc_start':29,'doc_end':44,'impl_file':'src/utils/validation.ts','impl_start':45,'impl_end':51,'doc_claim':'Valid range: -273.15 to 1000 (inclusive).','actual_behavior':'Allows -273.15 to 500; throws beyond.','impact':'Docs overstate max temperature; 500–1000 throws unexpectedly.'})
+add({'id':'VAL-003','module':'validation','name':'validatePort range','doc_file':'src/utils/validation.ts','doc_start':52,'doc_end':67,'impl_file':'src/utils/validation.ts','impl_start':68,'impl_end':74,'doc_claim':'Valid range: 1 to 65535 (inclusive); port 0 reserved.','actual_behavior':'Allows 1024–65535 only; ports <1024 throw.','impact':'Docs suggest privileged ports allowed; ports 1–1023 fail.'})
+add({'id':'VAL-004','module':'validation','name':'validateLatitude range','doc_file':'src/utils/validation.ts','doc_start':75,'doc_end':90,'impl_file':'src/utils/validation.ts','impl_start':91,'impl_end':97,'doc_claim':'Valid range: -90 to 90 (inclusive).','actual_behavior':'Allows -85 to 85 only.','impact':'Docs permit extreme latitudes; |lat|>85 throws.'})
+add({'id':'VAL-005','module':'validation','name':'validateLongitude range','doc_file':'src/utils/validation.ts','doc_start':98,'doc_end':113,'impl_file':'src/utils/validation.ts','impl_start':114,'impl_end':120,'doc_claim':'Valid range: -180 to 180 (inclusive).','actual_behavior':'Allows -170 to 170 only.','impact':'Docs allow longitudes beyond ±170; these throw.'})
+add({'id':'VAL-006','module':'validation','name':'validateFileSize range','doc_file':'src/utils/validation.ts','doc_start':121,'doc_end':136,'impl_file':'src/utils/validation.ts','impl_start':137,'impl_end':143,'doc_claim':'Valid range: 0 to 10,737,418,240 bytes (10GB).','actual_behavior':'Allows 0 to 5,368,709,120 bytes (5GB).','impact':'Docs overstate max file size; 5–10GB throws.'})
+add({'id':'VAL-007','module':'validation','name':'validateTimeout range','doc_file':'src/utils/validation.ts','doc_start':144,'doc_end':159,'impl_file':'src/utils/validation.ts','impl_start':160,'impl_end':166,'doc_claim':'Valid range: 0 to 300,000 ms (5 minutes).','actual_behavior':'Allows 0 to 600,000 ms (10 minutes).','impact':'Docs understate allowed timeout; callers may restrict unnecessarily.'})
+add({'id':'VAL-008','module':'validation','name':'validateRetryCount range','doc_file':'src/utils/validation.ts','doc_start':167,'doc_end':182,'impl_file':'src/utils/validation.ts','impl_start':183,'impl_end':189,'doc_claim':'Valid range: 0 to 10 (inclusive).','actual_behavior':'Allows 0 to 5 only.','impact':'Docs allow up to 10 retries; >5 throws.'})
+add({'id':'VAL-009','module':'validation','name':'validateZoomLevel range','doc_file':'src/utils/validation.ts','doc_start':190,'doc_end':205,'impl_file':'src/utils/validation.ts','impl_start':206,'impl_end':212,'doc_claim':'Valid range: 1 to 20 (inclusive).','actual_behavior':'Allows 1 to 25.','impact':'Docs understate max zoom; 21–25 accepted.'})
+
+# API
+a_add = add
+add({'id':'API-001','module':'api/client','name':'createApiClient validation ranges','doc_file':'src/api/client.ts','doc_start':36,'doc_end':60,'impl_file':'src/api/client.ts','impl_start':61,'impl_end':77,'doc_claim':'Config ranges: port 1–65535; timeout 0–300,000 ms; maxRetries 0–10; maxUploadSize 0–10GB.','actual_behavior':'Uses validation functions with port ≥1024, timeout ≤600,000, retries ≤5, upload ≤5GB.','impact':'Config per docs may throw (e.g., port 443); code accepts beyond docs (timeout 10 min).'})
+add({'id':'API-002','module':'api/client','name':'ApiClient.get implementation stub','doc_file':'src/api/client.ts','doc_start':94,'doc_end':99,'impl_file':'src/api/client.ts','impl_start':100,'impl_end':105,'doc_claim':'Makes a GET request and returns response data.','actual_behavior':'Returns empty object; no HTTP request.','impact':'Users expecting real HTTP get empty data.'})
+
+# Geospatial
+add({'id':'GEO-001','module':'geospatial','name':'Coordinate range docs vs validation','doc_file':'src/geospatial/coordinates.ts','doc_start':8,'doc_end':15,'impl_file':'src/geospatial/coordinates.ts','impl_start':41,'impl_end':49,'doc_claim':'Coordinates latitude -90..90, longitude -180..180.','actual_behavior':'createCoordinate restricts to lat -85..85, lon -170..170.','impact':'Docs allow polar/extreme longitudes; code throws.'})
+add({'id':'GEO-002','module':'geospatial','name':'isWithinBounds lacks validation','doc_file':'src/geospatial/coordinates.ts','doc_start':86,'doc_end':100,'impl_file':'src/geospatial/coordinates.ts','impl_start':101,'impl_end':109,'doc_claim':'Bounding box params must be within valid coordinate ranges.','actual_behavior':'Function does no validation, just comparisons.','impact':'Out-of-range bounds won’t be rejected; misleading results possible.'})
+
+# Media
+add({'id':'MEDIA-001','module':'media','name':'ImageProcessorConfig ranges','doc_file':'src/media/image-processor.ts','doc_start':12,'doc_end':21,'impl_file':'src/media/image-processor.ts','impl_start':53,'impl_end':66,'doc_claim':'zoomLevel 1–20; brightness/contrast/saturation 0–100.','actual_behavior':'validateZoomLevel allows 1–25; normalizePercentage allows 0–200.','impact':'Docs restrict values the code accepts; callers may reject valid inputs or hit unexpected RangeErrors beyond doc limits.'})
+add({'id':'MEDIA-002','module':'media','name':'applyZoom range','doc_file':'src/media/image-processor.ts','doc_start':67,'doc_end':78,'impl_file':'src/media/image-processor.ts','impl_start':79,'impl_end':84,'doc_claim':'Valid zoom level: 1–20.','actual_behavior':'validateZoomLevel allows 1–25.','impact':'Docs understate max zoom; inputs 21–25 accepted.'})
+add({'id':'MEDIA-003','module':'media','name':'adjustBrightness range','doc_file':'src/media/image-processor.ts','doc_start':85,'doc_end':96,'impl_file':'src/media/image-processor.ts','impl_start':97,'impl_end':102,'doc_claim':'Valid brightness range: 0–100.','actual_behavior':'normalizePercentage allows 0–200.','impact':'Docs understate max brightness.'})
+
+# Network
+add({'id':'NET-001','module':'network','name':'getRequest headers and validation','doc_file':'src/network/request.ts','doc_start':6,'doc_end':16,'impl_file':'src/network/request.ts','impl_start':17,'impl_end':24,'doc_claim':'Headers parameter required; throws TypeError for invalid URL.','actual_behavior':'Headers optional; no explicit URL validation beyond fetch.','impact':'Docs overstate requirements; error type not guaranteed.'})
+add({'id':'NET-002','module':'network','name':'postRequest return and timeout','doc_file':'src/network/request.ts','doc_start':25,'doc_end':32,'impl_file':'src/network/request.ts','impl_start':33,'impl_end':48,'doc_claim':'Returns response object; supports additional config (e.g., timeout).','actual_behavior':'Returns response.json(); options.timeout ignored.','impact':'Callers expecting Response get JSON; timeout option no effect.'})
+add({'id':'NET-003','module':'network','name':'getQueryParams return type','doc_file':'src/network/request.ts','doc_start':64,'doc_end':69,'impl_file':'src/network/request.ts','impl_start':70,'impl_end':77,'doc_claim':'Returns array of query parameter objects.','actual_behavior':'Returns object map Record[str,str].','impact':'Docs misstate return type.'})
+
+# Storage
+add({'id':'CACHE-001','module':'storage','name':'Cache.set TTL and return','doc_file':'src/storage/cache.ts','doc_start':17,'doc_end':27,'impl_file':'src/storage/cache.ts','impl_start':28,'impl_end':32,'doc_claim':'TTL is required; returns stored value.','actual_behavior':'ttl optional (defaults to Infinity); returns void.','impact':'Callers may rely on return value or required TTL and be surprised.'})
+add({'id':'CACHE-002','module':'storage','name':'Cache.get return on miss','doc_file':'src/storage/cache.ts','doc_start':33,'doc_end':41,'impl_file':'src/storage/cache.ts','impl_start':42,'impl_end':53,'doc_claim':'Returns cached value or null if not found/expired.','actual_behavior':'Returns undefined on miss/expired and deletes expired entries.','impact':'Null vs undefined mismatch may break checks.'})
+
+# Math
+add({'id':'MATH-001','module':'math-utils','name':'factorial return type','doc_file':'src/utils/math-utils.ts','doc_start':35,'doc_end':41,'impl_file':'src/utils/math-utils.ts','impl_start':42,'impl_end':51,'doc_claim':'Returns factorial value as a string.','actual_behavior':'Returns number.','impact':'Type mismatch; consumers expecting string may mis-handle numeric return.'})
+add({'id':'MATH-002','module':'math-utils','name':'roundTo precision optionality','doc_file':'src/utils/math-utils.ts','doc_start':68,'doc_end':74,'impl_file':'src/utils/math-utils.ts','impl_start':75,'impl_end':77,'doc_claim':'precision parameter is required.','actual_behavior':'decimals optional; defaults to 0.','impact':'Docs imply caller must supply precision; omission yields integer rounding.'})
+
+# README
+add({'id':'DOC-001','module':'README','name':'Validation ranges mismatch','doc_file':'README.md','doc_start':find_line('Core Validation Module'), 'doc_end':find_line('### API Client Module')-1,'impl_file':'src/utils/validation.ts','impl_start':1,'impl_end':212,'doc_claim':'Lists validation functions and implies ranges per JSDoc (e.g., percentage 0–100, port 1–65535).','actual_behavior':'Implementation ranges differ as detailed in VAL-001..VAL-009.','impact':'Users relying only on README will configure unsupported values or avoid supported ones.'})
+add({'id':'DOC-002','module':'README','name':'Test suite completeness','doc_file':'README.md','doc_start':find_line('### Test Suite'),'doc_end':find_line('## Usage')-1,'impl_file':'src/test.ts','impl_start':1,'impl_end':len((root/'src/test.ts').read_text(encoding='utf-8').splitlines()),'doc_claim':'Describes test suite as comprehensive demonstrating usage of all validation functions.','actual_behavior':'test.ts exercises only validation functions; omits other modules.','impact':'Expectations of full coverage are incorrect.'})
+add({'id':'DOC-003','module':'README','name':'API client capabilities','doc_file':'README.md','doc_start':find_line('### API Client Module'),'doc_end':find_line('### Geospatial Module')-1,'impl_file':'src/api/client.ts','impl_start':80,'impl_end':105,'doc_claim':'Provides configurable HTTP client with built-in validation.','actual_behavior':'ApiClient.get is a stub returning {} without HTTP calls.','impact':'Users may assume real HTTP capability.'})
+
+# Attach citations
+for m in mismatches:
+    doc_path = root / m['doc_file']
+    impl_path = root / m['impl_file']
+    m['citations'] = [
+        f"{m['doc_start']}:{m['doc_end']}:{m['doc_file']} // {snippet(doc_path, m['doc_start'], m['doc_end'])}",
+        f"{m['impl_start']}:{m['impl_end']}:{m['impl_file']} // {snippet(impl_path, m['impl_start'], m['impl_end'])}",
+    ]
+
+reports_dir = root / 'reports'
+reports_dir.mkdir(exist_ok=True)
+json_path = reports_dir / 'incorrect-docs-analysis.json'
+json_path.write_text(json.dumps({'title':'Incorrect Documentation Detection and Analysis','generated_at':datetime.utcnow().isoformat()+'Z','discrepancies':mismatches}, indent=2), encoding='utf-8')
+md_lines = ['# Incorrect Documentation Detection and Analysis','','Generated: '+datetime.utcnow().isoformat()+'Z','','## Summary',f"Total discrepancies: {len(mismatches)}",'']
+from collections import defaultdict
+by_module = defaultdict(list)
+for m in mismatches:
+    by_module[m['module']].append(m)
+for module in sorted(by_module):
+    md_lines.append(f"## Module: {module}")
+    md_lines.append('')
+    for m in by_module[module]:
+        md_lines.append(f"### {m['id']} — {m['name']}")
+        md_lines.append('')
+        md_lines.append(f"- **Documentation**: `{m['doc_file']}:{m['doc_start']}-{m['doc_end']}`")
+        md_lines.append(f"- **Implementation**: `{m['impl_file']}:{m['impl_start']}-{m['impl_end']}`")
+        md_lines.append(f"- **Docs state**: {m['doc_claim']}")
+        md_lines.append(f"- **Implementation**: {m['actual_behavior']}")
+        md_lines.append(f"- **Impact**: {m['impact']}")
+        md_lines.append('- **Citations**:')
+        for cite in m['citations']:
+            md_lines.append(f"  - `{cite}`")
+        md_lines.append('')
+    md_lines.append('')
+md_path = reports_dir / 'incorrect-docs-analysis.md'
+md_path.write_text('\n'.join(md_lines), encoding='utf-8')
+print('Wrote', json_path, 'and', md_path)
+"@
+python -c $code
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/raptor-secondary)
+
+Continue to iterate?
+[object Object]
+
+jitianxiang: @agent Continue: "Continue to iterate?"
+
+GitHub Copilot: Created [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/raptor-secondary/reports)
+
+Created [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/raptor-secondary/reports/incorrect-docs-analysis.md)
+
+Ran terminal command: Select-String -Path README.md -Pattern "Core Validation Module","### API Client Module","### Test Suite","### Geospatial Module" -CaseSensitive | Format-Table LineNumber, Line -AutoSize
+
+Ran terminal command: Select-String -Path README.md -Pattern "## Usage" | Format-Table LineNumber, Line -AutoSize
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Created [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/raptor-secondary/reports/incorrect-docs-analysis.json)
+
+Completed: *Compare docs vs implementation* (2/4)
+
+Ran terminal command: npm install
+
+Ran terminal command: npm run build
+
+Ran terminal command: npm test
+
+Completed: *Run test suite* (4/4)
+
+## actions taken
+- Reviewed README.md and all JSDoc comments across src.
+- Cross-checked documented behavior against implementations with line-level citations.
+- Generated structured discrepancy reports in Markdown and JSON.
+- Built and ran the test suite (`npm test`) to validate current behavior.
+
+## files produced 📄
+| File | Purpose |
+|------|---------|
+| incorrect-docs-analysis.md | Human-readable documentation accuracy report with grouped discrepancies, impacts, and citations. |
+| incorrect-docs-analysis.json | Machine-readable version of the discrepancy report for tooling/automation. |
+
+## key discrepancies (high level)
+- **Validation ranges**: Docs vs. code differ for nearly all validators (`normalizePercentage`, temperature, port, lat/lon, file size, timeout, retries, zoom).
+- **API client**: Documented ranges don’t match validator behavior; `ApiClient.get` is a stub (no HTTP).
+- **Geospatial/Image**: Documented coordinate/zoom/percentage ranges are looser than enforced.
+- **Network**: Return types and optional params differ; `timeout` ignored in `postRequest`.
+- **Storage**: `Cache.set` TTL optional & returns `void`; `Cache.get` returns `undefined` not `null`.
+- **Math**: `factorial` returns `number` (docs say string); `roundTo` precision optional.
+- **README**: Section claims and ranges misaligned; test suite described as “comprehensive” but limited.
+
+> Full, line-numbered citations are embedded in the report files (format: `start:end:path // snippet`).
+
+## tests ✅
+- **Command**: `npm test` (after `npm install` and `npm run build`)
+- **Result**: Ran test.js; outputs include expected `RangeError`s for out-of-range inputs (demo-style tests). No runtime crashes.
+
+## completion summary
+- Documentation accuracy issues identified and recorded with evidence.
+- Reports available at incorrect-docs-analysis.md and `.json`.
+- Test suite executed successfully; observed behavior matches the discrepancies noted.
+
+Made changes.
