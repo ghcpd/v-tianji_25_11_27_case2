@@ -1,0 +1,190 @@
+{
+  "title": "Incorrect Documentation Detection and Analysis",
+  "description": "Analysis of JSDoc vs implementation for the codebase; lists detected documentation mismatches with references and impact.",
+  "mismatches": [
+    {
+      "id": "math-rectangle-param-names",
+      "location": "src/utils/math-utils.ts:6-16 (doc) / 17-21 (impl)",
+      "doc": {
+        "file": "src/utils/math-utils.ts",
+        "startLine": 6,
+        "endLine": 16,
+        "excerpt": "Calculates the area of a rectangle...@param length - The length of the rectangle @param width - The width of the rectangle"
+      },
+      "implementation": {
+        "file": "src/utils/math-utils.ts",
+        "startLine": 17,
+        "endLine": 21,
+        "excerpt": "export function rectangleArea(width: number, height: number): number { ... }"
+      },
+      "details": "Documentation uses param names 'length' and 'width' but implementation uses 'width' and 'height'.",
+      "impact": "Minor confusion: parameter names in docs do not match code; could mislead developers, but function behavior (area = width * height) still correct.",
+      "citation": "6:16:src/utils/math-utils.ts // /** Calcula...@param length...@param width ... */ \n17:21:src/utils/math-utils.ts // export function rectangleArea(width: number, height: number): number { ... }"
+    },
+    {
+      "id": "math-power-param-name",
+      "location": "src/utils/math-utils.ts:24-30 (doc) / 31-33 (impl)",
+      "doc": {
+        "file": "src/utils/math-utils.ts",
+        "startLine": 24,
+        "endLine": 30,
+        "excerpt": "@param base - The base number @param power - The power value"
+      },
+      "implementation": {
+        "file": "src/utils/math-utils.ts",
+        "startLine": 31,
+        "endLine": 33,
+        "excerpt": "export function power(base: number, exponent: number): number { return Math.pow(base, exponent); }"
+      },
+      "details": "Parameter name in documentation ('power') differs from implementation ('exponent').",
+      "impact": "Minor: developers might expect a parameter named 'power' if reading docs; TypeScript type matched so no runtime issue.",
+      "citation": "24:30:src/utils/math-utils.ts // @param base - The base number\n@param power - The power value\n31:33:src/utils/math-utils.ts // export function power(base: number, exponent: number): number { ... }"
+    },
+    {
+      "id": "math-factorial-return-type",
+      "location": "src/utils/math-utils.ts:35-41 (doc) / 42-47 (impl)",
+      "doc": {
+        "file": "src/utils/math-utils.ts",
+        "startLine": 35,
+        "endLine": 41,
+        "excerpt": "@param num - The number to calculate factorial for @returns The factorial value as a string"
+      },
+      "implementation": {
+        "file": "src/utils/math-utils.ts",
+        "startLine": 42,
+        "endLine": 46,
+        "excerpt": "export function factorial(n: number): number { ... return n * factorial(n - 1); }"
+      },
+      "details": "JSDoc claims 'factorial' returns a string, but implementation returns a number. Also, JSDoc param name 'num' does not match function parameter 'n'.",
+      "impact": "Medium: documentation incorrectly indicates return type; may cause type confusion and lead to incorrect usage or even TypeScript type mistakes if transcribed into API docs.",
+      "citation": "35:41:src/utils/math-utils.ts // @param num - The number... @returns The factorial value as a string\n42:46:src/utils/math-utils.ts // export function factorial(n: number): number { ... }"
+    },
+    {
+      "id": "math-roundTo-precision",
+      "location": "src/utils/math-utils.ts:68-74 (doc) / 75-77 (impl)",
+      "doc": {
+        "file": "src/utils/math-utils.ts",
+        "startLine": 68,
+        "endLine": 74,
+        "excerpt": "@param value - The number to round @param precision - Number of decimal places (required)"
+      },
+      "implementation": {
+        "file": "src/utils/math-utils.ts",
+        "startLine": 75,
+        "endLine": 77,
+        "excerpt": "export function roundTo(value: number, decimals: number = 0): number { ... }"
+      },
+      "details": "JSDoc uses parameter name 'precision' and claims it's required, but implementation uses 'decimals' with default value 0 (optional).",
+      "impact": "Minor: docs misrepresent optionality and parameter name, leading to confusion when calling function or maintaining code.",
+      "citation": "68:74:src/utils/math-utils.ts // @param precision ...\n75:77:src/utils/math-utils.ts // export function roundTo(value: number, decimals: number = 0): number { ... }"
+    },
+    {
+      "id": "string-reverse-param-name",
+      "location": "src/utils/string-utils.ts:19-27 (doc) / 28-29 (impl)",
+      "doc": {"file":"src/utils/string-utils.ts","startLine":19,"endLine":27,"excerpt":"@param str - The string to reverse"},
+      "implementation": {"file":"src/utils/string-utils.ts","startLine":28,"endLine":29,"excerpt":"export function reverseString(inputString: string): string { ... }"},
+      "details":"Parameter name mismatch: doc uses 'str', implementation uses 'inputString'.",
+      "impact":"Minor: cosmetic mismatch; could suboptimally affect docs generation and developer expectations.",
+      "citation":"19:27:src/utils/string-utils.ts // @param str - The string to reverse\n28:29:src/utils/string-utils.ts // export function reverseString(inputString: string): string { ... }"
+    },
+    {
+      "id": "string-extractDomain-param-name",
+      "location": "src/utils/string-utils.ts:50-59 (doc) / 60-63 (impl)",
+      "doc": {"file":"src/utils/string-utils.ts","startLine":50,"endLine":59,"excerpt":"@param url - The full URL to parse"},
+      "implementation": {"file":"src/utils/string-utils.ts","startLine":60,"endLine":63,"excerpt":"export function extractDomain(urlString: string): string { ... }"},
+      "details":"Parameter name mismatch: doc uses 'url', implementation uses 'urlString'.",
+      "impact":"Minor: cosmetic; could cause copy-paste errors or stale API docs.",
+      "citation":"50:59:src/utils/string-utils.ts // @param url - The full URL to parse\n60:63:src/utils/string-utils.ts // export function extractDomain(urlString: string): string { ... }"
+    },
+    {
+      "id": "string-countWords-empty-string",
+      "location": "src/utils/string-utils.ts:69-74 (doc) / 75-77 (impl)",
+      "doc": {"file":"src/utils/string-utils.ts","startLine":69,"endLine":74,"excerpt":"@returns The number of words in the text"},
+      "implementation": {"file":"src/utils/string-utils.ts","startLine":75,"endLine":77,"excerpt":"export function countWords(text: string): number { const words = text.trim().split(/\\s+/); return words.length; }"},
+      "details":"Implementation will return 1 for an empty or whitespace-only string (because ''.split returns ['']), but docs don't specify the behavior for empty input; expected behavior for a word counter is usually 0.",
+      "impact":"Moderate: causes incorrect results for empty inputs; downstream logic relying on word counts may behave incorrectly.",
+      "citation":"69:74:src/utils/string-utils.ts // @returns The number of words in the text\n75:77:src/utils/string-utils.ts // const words = text.trim().split(/\\s+/); return words.length;"
+    },
+    {
+      "id": "cache-set-ttl-optional",
+      "location": "src/storage/cache.ts:17-27 (doc) / 29-33 (impl)",
+      "doc": {"file":"src/storage/cache.ts","startLine":17,"endLine":27,"excerpt":"@param expirationTime - Time to live in milliseconds (required)"},
+      "implementation": {"file":"src/storage/cache.ts","startLine":29,"endLine":33,"excerpt":"set<T>(key: string, value: T, ttl?: number): void { const expiresAt = ttl ? Date.now() + ttl : Infinity; ... }"},
+      "details":"Documentation states TTL (expirationTime) is required; implementation makes it optional and uses infinity when not provided.",
+      "impact":"Minor to Moderate: Developers may assume they must provide TTL; APIs accepting optional TTL will still work, but documentation may cause unnecessary constraints and poor UX.",
+      "citation":"17:27:src/storage/cache.ts // @param expirationTime ... required\n29:33:src/storage/cache.ts // set<T>(key: string, value: T, ttl?: number): void { ... }"
+    },
+    {
+      "id": "cache-get-null-vs-undefined",
+      "location": "src/storage/cache.ts:30-37 (doc) / 42-49 (impl)",
+      "doc": {"file":"src/storage/cache.ts","startLine":30,"endLine":37,"excerpt":"@returns The cached value or null if not found or expired"},
+      "implementation": {"file":"src/storage/cache.ts","startLine":42,"endLine":49,"excerpt":"get<T>(key: string): T | undefined { ... if (!entry) return undefined; ...} "},
+      "details":"Documentation claims method returns null when missing or expired, but implementation returns undefined instead.",
+      "impact":"Moderate: Consumers expecting null may check falsy values incorrectly; TypeScript definition is T|undefined but docs misrepresent return value.",
+      "citation":"30:37:src/storage/cache.ts // @returns The cached value or null if not found or expired\n42:49:src/storage/cache.ts // get<T>(key: string): T | undefined { if (!entry) { return undefined; } }"
+    },
+    {
+      "id": "network-getRequest-headers-required",
+      "location": "src/network/request.ts:6-16 (doc) / 17-20 (impl)",
+      "doc": {"file":"src/network/request.ts","startLine":6,"endLine":16,"excerpt":"@param requestHeaders - Required request headers object"},
+      "implementation": {"file":"src/network/request.ts","startLine":17,"endLine":20,"excerpt":"export async function getRequest(url: string, headers?: Record<string, string>): Promise<any> { const response = await fetch(...); }"},
+      "details":"Doc marks headers as required (requestHeaders) whereas implementation accepts 'headers' as optional parameter and falls back to {} if not provided.",
+      "impact":"Minor: Docs can mislead users about required headers leading to verbose calls or insecure assumptions. Implementation is more permissive.",
+      "citation":"6:16:src/network/request.ts // @param requestHeaders - Required request headers object\n17:20:src/network/request.ts // export async function getRequest(url: string, headers?: Record<string, string>): Promise<any> { ... }"
+    },
+    {
+      "id": "network-postRequest-timeout-ignored",
+      "location": "src/network/request.ts:25-48 (doc) / 33-45 (impl)",
+      "doc": {"file":"src/network/request.ts","startLine":25,"endLine":48,"excerpt":"@param config - Additional request configuration (includes timeout)"},
+      "implementation": {"file":"src/network/request.ts","startLine":33,"endLine":45,"excerpt":"export async function postRequest(url: string, data: Record<string, any>, options?: { headers?: Record<string, string>; timeout?: number }) { fetch(..., { headers: ..., body: JSON.stringify(data) }) }"},
+      "details":"Documentation mentions 'timeout' in options but implementation does not apply or honor the timeout setting (no abort controller or timeout logic).",
+      "impact":"Moderate: Users may set a timeout in request config but it won't be applied, causing unintended long waits in network calls.",
+      "citation":"25:48:src/network/request.ts // @param config - Additional request configuration (includes timeout)\n33:45:src/network/request.ts // export async function postRequest(url: string, data..., options?...) { fetch(url, { ... }) }"
+    },
+    {
+      "id": "network-getQueryParams-return-type",
+      "location": "src/network/request.ts:64-70 (doc) / 70-74 (impl)",
+      "doc": {"file":"src/network/request.ts","startLine":64,"endLine":70,"excerpt":"@returns Array of query parameter objects"},
+      "implementation": {"file":"src/network/request.ts","startLine":70,"endLine":74,"excerpt":"export function getQueryParams(url: string): Record<string, string> { const params: Record<string, string> = {}; urlObj.searchParams.forEach((value, key) => { params[key] = value;}); return params; }"},
+      "details":"Documentation incorrectly describes return type as an Array of query parameter objects, but the function returns a Record<string,string> (plain object map).",
+      "impact":"Moderate: Incorrect docs lead to wrong usage expectations and may cause bugs in code that expects an array.",
+      "citation":"64:70:src/network/request.ts // @returns Array of query parameter objects\n70:74:src/network/request.ts // export function getQueryParams(url: string): Record<string, string> { ... }"
+    },
+    {
+      "id": "geospatial-coord-range-mismatch",
+      "location": "src/geospatial/coordinates.ts:8-18 (doc) / src/utils/validation.ts:75-94 (impl)",
+      "doc": {"file":"src/geospatial/coordinates.ts","startLine":8,"endLine":18,"excerpt":"Latitude in degrees (-90 to 90), Longitude in degrees (-180 to 180)"},
+      "implementation": {"file":"src/utils/validation.ts","startLine":75,"endLine":94,"excerpt":"validateLatitude enforces -85 to 85; validateLongitude enforces -170 to 170"},
+      "details":"Coordinate interface and createCoordinate doc state full ranges (-90..90, -180..180) but validation functions enforce smaller ranges (-85..85 and -170..170).",
+      "impact":"High: Users may create coordinates at extremes (-90,-180) that are rejected at validation leading to inconsistency between spec and implementation.",
+      "citation":"8:18:src/geospatial/coordinates.ts // /** ... latitude: -90 to 90 ... longitude: -180 to 180 ... */\n75:94:src/utils/validation.ts // validateLatitude: if (latitude < -85 || latitude > 85) ... validateLongitude: if (longitude < -170 || longitude > 170) ..."
+    },
+    {
+      "id": "api-validate-range-mismatches",
+      "location": "src/api/client.ts:36-60 (doc) / src/utils/validation.ts:22-210 (impl)",
+      "doc": {"file":"src/api/client.ts","startLine":36,"endLine":60,"excerpt":"port: 1..65535, timeout 0..300000, maxRetries 0..10, maxUploadSize 0..10GB"},
+      "implementation": {"file":"src/utils/validation.ts","startLine":22,"endLine":210,"excerpt":"validatePort 1024..65535; validateTimeout up to 600000; validateRetryCount up to 5; validateFileSize up to 5368709120"},
+      "details":"createApiClient doc defines ranges for configuration values that differ from the validation functions used at runtime (port/timeout/retries/upload size).",
+      "impact":"High: Users may pass values that documentation says are valid, but the code will throw RangeErrors. This can cause broken integrations and confusion.",
+      "citation":"36:60:src/api/client.ts // @remarks ... port: 1 to 65535 ... timeout: 0 to 300000 ... maxRetries: 0..10 ... maxUploadSize: 0..10GB\n22:210:src/utils/validation.ts // export function validatePort(port) { if (port < 1024 || port > 65535) ... } ... validateTimeout ... }"
+    },
+    {
+      "id": "imageprocessor-zoom-range-mismatch",
+      "location": "src/media/image-processor.ts:11-21 (doc) / src/utils/validation.ts:190-206 (impl)",
+      "doc": {"file":"src/media/image-processor.ts","startLine":11,"endLine":21,"excerpt":"Zoom level for image scaling (1-20)"},
+      "implementation": {"file":"src/utils/validation.ts","startLine":190,"endLine":206,"excerpt":"validateZoomLevel allows 1..25"},
+      "details":"Image processor docs claim zoom 1..20 but validation allows 1..25 and tests use zoom 22, mismatch.",
+      "impact":"Moderate: Users following docs may be prevented from using zoom values that implementation allows, or conversely users may pass zoom 22 that docs don't advertise but code accepts.",
+      "citation":"11:21:src/media/image-processor.ts // /** Zoom level for image scaling (1-20) */\n190:206:src/utils/validation.ts // export function validateZoomLevel(zoomLevel: number) { if (zoomLevel < 1 || zoomLevel > 25) ... }"
+    },
+    {
+      "id": "data-transformer-param-names",
+      "location": "src/data/transformer.ts:6-19 (doc) / 15-15 (impl)",
+      "doc": {"file":"src/data/transformer.ts","startLine":6,"endLine":19,"excerpt":"Converts an array of numbers to a comma-separated string. @param array"},
+      "implementation": {"file":"src/data/transformer.ts","startLine":15,"endLine":15,"excerpt":"export function arrayToString(numbers: number[]): string"},
+      "details":"Param naming mismatch between docs (array) and implementation (numbers); similar mismatches exist for mergeObjects parameters names.",
+      "impact":"Minor: Cosmetic; affects readability and accuracy of generated docs.",
+      "citation":"6:19:src/data/transformer.ts // @param array - Array of numeric values\n15:15:src/data/transformer.ts // export function arrayToString(numbers: number[]): string { ... }"
+    }
+  ]
+}
