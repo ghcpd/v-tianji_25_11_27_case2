@@ -1,0 +1,122 @@
+jitianxiang: Prompt:
+Compare the provided documentation and source code, then produce a thorough documentation accuracy review.
+
+You must:
+
+List all detected mismatches between the documentation and the actual implementation.
+
+For each mismatch, provide:
+
+Location: file path and specific line numbers
+
+Documentation location (file:line)
+
+Implementation location (file:line)
+
+Details:
+
+What the documentation states
+
+What the implementation actually does
+
+Impact analysis (how this discrepancy could affect users)
+
+Citation: include code references in the format: artLine:endLine:filepath // code snippet
+
+Output the results to files in JSON or Markdown format, ensuring the content is well-structured, readable, and organized.
+
+Group discrepancies logically if helpful.
+
+Be thorough and check all JSDoc comments against their implementations.
+
+Title: Incorrect Documentation Detection and Analysis
+
+Description:
+Analyze the provided documentation and source code to identify all incorrect, outdated, or misleading documentation. Produce structured reports summarizing each discrepancy with evidence, code references, and potential user impact, and save the results to JSON or Markdown files.
+
+GitHub Copilot: I'll analyze the workspace to compare documentation against implementation and identify any mismatches. Let me start by exploring the codebase. 
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/Claude-Sonnet-4.5/README.md)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/Claude-Sonnet-4.5/package.json)
+
+Searched for files matching `**/*.ts`, 10 matches
+
+Now let me read all the source files to analyze the documentation vs implementation: 
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/Claude-Sonnet-4.5/src/utils/validation.ts)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/Claude-Sonnet-4.5/src/api/client.ts)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/Claude-Sonnet-4.5/src/geospatial/coordinates.ts)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/Claude-Sonnet-4.5/src/media/image-processor.ts)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/Claude-Sonnet-4.5/src/test.ts)
+
+Now let me read the remaining source files to complete the analysis: 
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/Claude-Sonnet-4.5/src/network/request.ts)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/Claude-Sonnet-4.5/src/storage/cache.ts)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/Claude-Sonnet-4.5/src/data/transformer.ts)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/Claude-Sonnet-4.5/src/utils/math-utils.ts)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/Claude-Sonnet-4.5/src/utils/string-utils.ts)
+
+Now I'll analyze all the mismatches I've found and create comprehensive documentation accuracy reports. Let me create both JSON and Markdown format reports: 
+
+Created 3 todos
+
+Created [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/Claude-Sonnet-4.5/documentation-mismatches.json)
+
+Starting: *Create Markdown format report* (3/3)
+
+Created [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/Claude-Sonnet-4.5/documentation-mismatches.md)
+
+Completed: *Create Markdown format report* (3/3)
+
+## Documentation Accuracy Review Complete
+
+I've completed a thorough analysis of the workspace and identified **21 documentation mismatches** between the documented behavior and actual implementation. Two comprehensive reports have been generated:
+
+### 📄 Reports Created
+
+1. **documentation-mismatches.json** - Structured JSON format with complete details
+2. **documentation-mismatches.md** - Human-readable Markdown report
+
+### 🔍 Key Findings
+
+**Critical Issues (15):**
+- **Validation ranges** systematically incorrect across 9 functions
+- **Port validation** excludes standard ports (80, 443) - breaks README example
+- **Geographic coordinates** exclude polar regions despite claiming full coverage
+- **File size limit** advertised as 10GB but restricted to 5GB
+- **Retry counts** documented as 10 max, restricted to 5
+
+**High Priority (4):**
+- Timeout, zoom level ranges understated
+- Image processing parameter ranges incorrect
+
+**Medium Priority (2):**
+- Parameter name mismatches between docs and implementation
+- Return type documentation errors
+
+### 💥 Broken Examples Found
+
+1. **README.md** - API client example uses `port: 443` which fails validation
+2. **Geospatial docs** - `createCoordinate(90, 0)` for north pole fails (lat > 85)
+3. **Test suite** - Several tests correctly fail but documentation suggests they should pass
+
+### 📊 Summary Statistics
+
+- **21 total mismatches** detected
+- **6 source files** require documentation updates
+- **3 broken code examples** in documentation
+- **All JSDoc comments** thoroughly analyzed against implementation
+
+The reports include specific line numbers, code citations, impact analysis, and detailed recommendations for fixing each issue.
+
+Made changes.
