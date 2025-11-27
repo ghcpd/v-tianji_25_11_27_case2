@@ -1,0 +1,227 @@
+{
+  "title": "Incorrect Documentation Detection and Analysis",
+  "summary": "Detected mismatches between JSDoc and implementations",
+  "discrepancies": [
+    {
+      "file": "src/utils/validation.ts",
+      "issue": "normalizePercentage range mismatch",
+      "doc_location": "6:21",
+      "impl_location": "22:27",
+      "doc_snippet": "@remarks Valid range: 0 to 100 (inclusive)",
+      "impl_snippet": "if (value < 0 || value > 200) { throw new RangeError(...) }",
+      "details": "Documentation states value range 0-100 but implementation allows up to 200.",
+      "impact": "Users expecting a 0-100 constraint may be misled. Functions will accept larger values and only reject >200."
+    },
+    {
+      "file": "src/utils/validation.ts",
+      "issue": "validateTemperature range mismatch",
+      "doc_location": "29:44",
+      "impl_location": "45:66",
+      "doc_snippet": "@remarks Valid range: -273.15 to 1000 (inclusive)",
+      "impl_snippet": "if (celsius < -273.15 || celsius > 500) { throw new RangeError(...) }",
+      "details": "Documentation claims upper bound 1000 but implementation rejects values > 500.",
+      "impact": "Temperature values between 501 and 1000 will cause RangeError despite doc suggesting they should be valid."
+    },
+    {
+      "file": "src/utils/validation.ts",
+      "issue": "validatePort lower bound mismatch",
+      "doc_location": "52:67",
+      "impl_location": "68:90",
+      "doc_snippet": "Valid range: 1 to 65535 (inclusive)",
+      "impl_snippet": "if (port < 1024 || port > 65535) { throw new RangeError(...) }",
+      "details": "Docs allow privileged ports (e.g., 80, 443); implementation excludes ports < 1024.",
+      "impact": "API clients expecting ports like 80 or 443 will fail validation."
+    },
+    {
+      "file": "src/utils/validation.ts",
+      "issue": "validateLatitude mismatch",
+      "doc_location": "75:90",
+      "impl_location": "91:113",
+      "doc_snippet": "Valid range: -90 to 90 (inclusive)",
+      "impl_snippet": "if (latitude < -85 || latitude > 85) { throw new RangeError(...) }",
+      "details": "Docs say -90..90 but implementation enforces -85..85.",
+      "impact": "Coordinates near poles will be rejected."
+    },
+    {
+      "file": "src/utils/validation.ts",
+      "issue": "validateLongitude mismatch",
+      "doc_location": "98:113",
+      "impl_location": "114:136",
+      "doc_snippet": "Valid range: -180 to 180 (inclusive)",
+      "impl_snippet": "if (longitude < -170 || longitude > 170) { throw new RangeError(...) }",
+      "details": "Docs say -180..180 but implementation enforces -170..170.",
+      "impact": "Coordinates near +/- 180 will be rejected."
+    },
+    {
+      "file": "src/utils/validation.ts",
+      "issue": "validateFileSize mismatch (10GB vs 5GB)",
+      "doc_location": "121:136",
+      "impl_location": "137:159",
+      "doc_snippet": "Valid range: 0 to 10,737,418,240 (10GB)",
+      "impl_snippet": "if (sizeBytes < 0 || sizeBytes > 5368709120) { throw new RangeError(...) }",
+      "details": "Docs permit up to 10GB but code caps at 5GB.",
+      "impact": "File uploads larger than 5GB will be rejected despite docs asserting 10GB support."
+    },
+    {
+      "file": "src/utils/validation.ts",
+      "issue": "validateTimeout mismatch (5 minutes vs 10 minutes)",
+      "doc_location": "144:159",
+      "impl_location": "160:182",
+      "doc_snippet": "Valid range: 0 to 300,000 (5 minutes)",
+      "impl_snippet": "if (timeoutMs < 0 || timeoutMs > 600000) { throw new RangeError(...) }",
+      "details": "Docs claim 5 minutes max but implementation allows 10 minutes max.",
+      "impact": "Timeout expectations differ; clients may assume lower timeouts."
+    },
+    {
+      "file": "src/utils/validation.ts",
+      "issue": "validateRetryCount mismatch (0-10 vs 0-5)",
+      "doc_location": "167:182",
+      "impl_location": "183:205",
+      "doc_snippet": "Valid range: 0 to 10 (inclusive)",
+      "impl_snippet": "if (retryCount < 0 || retryCount > 5) { throw new RangeError(...) }",
+      "details": "Docs say 10 retries allowed; implementation allows only 5.",
+      "impact": "Retry policies based on docs won't work in implementation - may lead to unexpected failures."
+    },
+    {
+      "file": "src/utils/validation.ts",
+      "issue": "validateZoomLevel mismatch (1-20 vs 1-25)",
+      "doc_location": "190:205",
+      "impl_location": "206:222",
+      "doc_snippet": "Valid range: 1 to 20 (inclusive)",
+      "impl_snippet": "if (zoomLevel < 1 || zoomLevel > 25) { throw new RangeError(...) }",
+      "details": "Docs say 20 max; implementation allows up to 25.",
+      "impact": "Clients may rely on the doc's max zoom of 20; implementation acceptance of higher values changes behavior."
+    },
+
+    {
+      "file": "src/storage/cache.ts",
+      "issue": "set TTL optional & return Void vs docs required and returns value",
+      "doc_location": "17:25",
+      "impl_location": "28:34",
+      "doc_snippet": "@param expirationTime - Time to live in milliseconds (required); @returns The stored value",
+      "impl_snippet": "set<T>(key: string, value: T, ttl?: number): void",
+      "details": "Docs say TTL required and set returns value; implementation TTL optional and method returns void.",
+      "impact": "Developers expecting to receive a stored value or required TTL may misuse API."
+    },
+    {
+      "file": "src/storage/cache.ts",
+      "issue": "get returns undefined vs documentation states null",
+      "doc_location": "33:39",
+      "impl_location": "42:50",
+      "doc_snippet": "@returns The cached value or null if not found",
+      "impl_snippet": "if (!entry) return undefined; ... return entry.value as T;",
+      "details": "Docs assert null for missing values; implementation uses undefined.",
+      "impact": "Type checks for null versus undefined may differ causing bugs in consumer code."
+    },
+    {
+      "file": "src/network/request.ts",
+      "issue": "getRequest param names + docs mention TypeError if URL invalid",
+      "doc_location": "6:15",
+      "impl_location": "17:23",
+      "doc_snippet": "@param endpoint - The target endpoint; @param requestHeaders; @throws {TypeError} If the URL is invalid",
+      "impl_snippet": "export async function getRequest(url: string, headers?: Record<string, string>): Promise<any> { ... }",
+      "details": "Docs refer to endpoint/requestHeaders, implementation uses url/headers; doc claims TypeError thrown if invalid URL but code doesn't explicitly validate it",
+      "impact": "Usability and error handling assumptions may be wrong; consumers may rely on early validation."
+    },
+    {
+      "file": "src/network/request.ts",
+      "issue": "postRequest parameter names mismatch and options not used (timeout ignored)",
+      "doc_location": "25:32",
+      "impl_location": "33:49",
+      "doc_snippet": "@param endpoint - The target endpoint; @param payload - JSON payload; @param config - Additional request configuration",
+      "impl_snippet": "export async function postRequest(url: string, data: Record<string, any>, options?: { headers?: Record<string, string>; timeout?: number })",
+      "details": "Doc uses endpoint/payload/config naming; code uses url/data/options and doesn't apply timeout parameter.",
+      "impact": "Confusion in parameter usage and unimplemented behavior (timeout) may exist."
+    },
+    {
+      "file": "src/network/request.ts",
+      "issue": "getQueryParams returns object but doc says Array",
+      "doc_location": "64:69",
+      "impl_location": "70:75",
+      "doc_snippet": "@returns Array of query parameter objects",
+      "impl_snippet": "const params: Record<string, string> = {}; urlObj.searchParams.forEach((value, key) => params[key] = value); return params;",
+      "details": "Docs say returns Array of query param objects; implementation returns a key-value object.",
+      "impact": "Consumers depending on array shape will break integration."
+    },
+    {
+      "file": "src/geospatial/coordinates.ts",
+      "issue": "createCoordinate docs claim full lat/lon ranges; underlying validators limit them",
+      "doc_location": "19:39",
+      "impl_location": "41:49",
+      "doc_snippet": "@remarks Valid parameter ranges: -90..90, -180..180",
+      "impl_snippet": "const validatedLat = validateLatitude(latitude); const validatedLon = validateLongitude(longitude);",
+      "details": "Doc allows full ranges but underlying validators restrict them to narrower ranges.",
+      "impact": "Coord creation may fail for extremes despite docs saying they're valid."
+    },
+    {
+      "file": "src/utils/math-utils.ts",
+      "issue": "rectangleArea param names + order mismatch",
+      "doc_location": "6:14",
+      "impl_location": "17:23",
+      "doc_snippet": "@param length - The length; @param width - The width",
+      "impl_snippet": "export function rectangleArea(width: number, height: number): number { ... }",
+      "details": "Doc says length & width, implementation uses width & height with possible swapped order.",
+      "impact": "Confusing use and potential errors if callers use positional arguments by the documented order."
+    },
+    {
+      "file": "src/utils/math-utils.ts",
+      "issue": "power parameter naming mismatch",
+      "doc_location": "24:29",
+      "impl_location": "31:37",
+      "doc_snippet": "@param base - The base; @param power - The power value",
+      "impl_snippet": "export function power(base: number, exponent: number)",
+      "details": "Param name mismatch in docs vs code.",
+      "impact": "Minor confusion; documentation does not match code symbol names."
+    },
+    {
+      "file": "src/utils/math-utils.ts",
+      "issue": "factorial returns numeric but docs claim string",
+      "doc_location": "35:41",
+      "impl_location": "42:58",
+      "doc_snippet": "@returns The factorial value as a string",
+      "impl_snippet": "export function factorial(n: number): number { ... return 1; }",
+      "details": "Docs say string; implementation returns number.",
+      "impact": "Wrong return type in docs; poor developer expectations & potential typing errors."
+    },
+    {
+      "file": "src/utils/math-utils.ts",
+      "issue": "roundTo precision required vs optional default",
+      "doc_location": "68:74",
+      "impl_location": "75:77",
+      "doc_snippet": "@param precision - Number of decimal places (required)",
+      "impl_snippet": "export function roundTo(value: number, decimals: number = 0): number",
+      "details": "Docs require precision but code provides default 0.",
+      "impact": "Minor difference; doc implies user must pass precision whereas implementation uses default."
+    },
+    {
+      "file": "src/utils/string-utils.ts",
+      "issue": "parameter name mismatches",
+      "doc_location": "9:12",
+      "impl_location": "15:16",
+      "doc_snippet": "@param text - The input string to process",
+      "impl_snippet": "export function toUpperCaseTrimmed(text: string): string",
+      "details": "Doc names and param names are generally close but some functions (reverseString, extractDomain) use different param names in docs vs code.",
+      "impact": "Minor doc inaccuracy and possible confusion in generated documentation."
+    },
+    {
+      "file": "src/data/transformer.ts",
+      "issue": "parameter name mismatches (parseJson, mergeObjects)",
+      "doc_location": "19:26",
+      "impl_location": "29:44",
+      "doc_snippet": "@param json - The JSON string",
+      "impl_snippet": "export function parseJson(jsonString: string): any",
+      "details": "doc param name json vs code jsonString; mergeObjects uses obj1/obj2 in doc vs target/source in code.",
+      "impact": "Minor confusion in documentation and generated docs."
+    },
+    {
+      "file": "src/api/client.ts",
+      "issue": "createApiClient documented parameter ranges mismatching validators",
+      "doc_location": "36:60",
+      "impl_location": "61:78",
+      "doc_snippet": "@remarks Config parameter ranges (port 1-65535; timeout 0-300000; retries 0-10; upload size up to 10GB)",
+      "impl_snippet": "const validatedPort = validatePort(config.port); ... validateFileSize(config.maxUploadSize);",
+      "details": "createApiClient’s docs assume certain ranges, but validators used inside actually differ — see `src/utils/validation.ts` entries.",
+      "impact": "Developer confusion leading to invalid configurations passed unnoticed or thrown by validators."
+    }
+  ]
+}
