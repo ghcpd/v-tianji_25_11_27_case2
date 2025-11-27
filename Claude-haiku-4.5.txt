@@ -1,0 +1,131 @@
+jitianxiang: Prompt:
+Compare the provided documentation and source code, then produce a thorough documentation accuracy review.
+
+You must:
+
+List all detected mismatches between the documentation and the actual implementation.
+
+For each mismatch, provide:
+
+Location: file path and specific line numbers
+
+Documentation location (file:line)
+
+Implementation location (file:line)
+
+Details:
+
+What the documentation states
+
+What the implementation actually does
+
+Impact analysis (how this discrepancy could affect users)
+
+Citation: include code references in the format: artLine:endLine:filepath // code snippet
+
+Output the results to files in JSON or Markdown format, ensuring the content is well-structured, readable, and organized.
+
+Group discrepancies logically if helpful.
+
+Be thorough and check all JSDoc comments against their implementations.
+
+Title: Incorrect Documentation Detection and Analysis
+
+Description:
+Analyze the provided documentation and source code to identify all incorrect, outdated, or misleading documentation. Produce structured reports summarizing each discrepancy with evidence, code references, and potential user impact, and save the results to JSON or Markdown files.
+
+GitHub Copilot: I'll analyze the workspace to compare documentation with actual implementations and produce a thorough accuracy review. Let me start by examining the project structure and content. 
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/Claude-haiku-4.5/package.json)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/Claude-haiku-4.5/README.md)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/Claude-haiku-4.5/tsconfig.json)
+
+Now let me examine all the source files to check for discrepancies with the documentation: 
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/Claude-haiku-4.5/src/utils/validation.ts)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/Claude-haiku-4.5/src/api/client.ts)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/Claude-haiku-4.5/src/geospatial/coordinates.ts)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/Claude-haiku-4.5/src/media/image-processor.ts)
+
+Now let me check the remaining source files: 
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/Claude-haiku-4.5/src/test.ts)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/Claude-haiku-4.5/src/storage/cache.ts)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/Claude-haiku-4.5/src/network/request.ts)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/Claude-haiku-4.5/src/data/transformer.ts)
+
+Now I have all the code. Let me analyze and compile the discrepancies. I'll create a comprehensive report. 
+
+Created [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/Claude-haiku-4.5/DOCUMENTATION_ACCURACY_REPORT.md)
+
+Now let me create a detailed JSON report with structured data: 
+
+Created [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/Claude-haiku-4.5/documentation_discrepancies.json)
+
+Perfect! Now let me create one more detailed CSV file for easy reference: 
+
+Created [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/Claude-haiku-4.5/documentation_discrepancies.csv)
+
+Excellent! Now let me create a final summary document: 
+
+Created [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/Claude-haiku-4.5/DOCUMENTATION_ANALYSIS_SUMMARY.md)
+
+Perfect! Let me verify all the reports have been created: 
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/Claude-haiku-4.5)
+
+Excellent! All three reports have been successfully created. Let me provide you with a summary:
+
+## Documentation Accuracy Review - Complete ✅
+
+I've completed a comprehensive analysis of your TypeScript project and identified **11 critical discrepancies** between documentation and implementation. Here's what I found:
+
+### **Critical Issues (8 HIGH severity):**
+
+1. **normalizePercentage** - Accepts 0-200 but docs claim 0-100
+2. **validateTemperature** - Allows up to 500°C but docs claim 1000°C
+3. **validatePort** - Only accepts 1024-65535 but docs claim 1-65535
+4. **validateLatitude** - Restricts to ±85° but docs claim ±90°
+5. **validateLongitude** - Restricts to ±170° but docs claim ±180°
+6. **validateFileSize** - Limits to 5GB but docs claim 10GB (50% reduction)
+7. **validateRetryCount** - Allows max 5 but docs claim 10
+8. **validateZoomLevel** - Allows 25x but docs claim max 20x
+
+### **Medium Issues (3 MEDIUM severity):**
+- **validateTimeout** - Allows 10 minutes but docs claim 5 minutes
+- **Cache.set()** - TTL marked required but is actually optional
+- **getRequest()** - Parameter name/requirement mismatch
+
+### **Generated Reports:**
+
+✅ **DOCUMENTATION_ACCURACY_REPORT.md** (17KB)
+- Detailed analysis with code references (line:line:filepath format)
+- Impact assessment for each discrepancy
+- Summary tables and recommendations
+
+✅ **documentation_discrepancies.json** (12KB)
+- Structured JSON with complete metadata
+- Every discrepancy with exact locations
+- File-by-file summary and prioritized action items
+
+✅ **documentation_discrepancies.csv** (3KB)
+- Quick reference table format
+- Easy to import into spreadsheets or issue tracking
+- Severity ratings and user impact summary
+
+✅ **DOCUMENTATION_ANALYSIS_SUMMARY.md** (4KB)
+- Executive summary for stakeholders
+- Root cause analysis
+- Automation recommendations to prevent future drift
+
+All files are ready in your workspace for review and sharing with your team!
+
+Made changes.
