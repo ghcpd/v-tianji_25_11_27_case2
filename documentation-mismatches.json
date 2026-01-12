@@ -1,0 +1,680 @@
+{
+  "reportMetadata": {
+    "title": "Documentation Accuracy Review - Incorrect Documentation Detection",
+    "generatedDate": "2025-11-27",
+    "totalMismatchesFound": 21,
+    "severityCounts": {
+      "critical": 15,
+      "high": 4,
+      "medium": 2
+    }
+  },
+  "mismatches": [
+    {
+      "id": 1,
+      "category": "Range Validation Mismatch",
+      "severity": "critical",
+      "function": "normalizePercentage",
+      "documentation": {
+        "location": "src/utils/validation.ts:12-13",
+        "file": "src/utils/validation.ts",
+        "lineNumbers": "12-13",
+        "states": "Valid range: 0 to 100 (inclusive)",
+        "citation": "12:13:src/utils/validation.ts // Valid range: 0 to 100 (inclusive)\n * Values outside this range will throw a RangeError"
+      },
+      "implementation": {
+        "location": "src/utils/validation.ts:16-18",
+        "file": "src/utils/validation.ts",
+        "lineNumbers": "16-18",
+        "actualBehavior": "Validates range 0 to 200 (inclusive)",
+        "citation": "16:18:src/utils/validation.ts // if (value < 0 || value > 200) {\n    throw new RangeError(`Percentage must be between 0 and 200, got ${value}`);\n  }"
+      },
+      "impact": {
+        "severity": "critical",
+        "description": "Users relying on documentation will expect values above 100 to fail, but implementation accepts up to 200. This could lead to unexpected behavior in percentage calculations and potential logic errors in consuming code.",
+        "affectedUsers": "Developers using normalizePercentage for brightness, contrast, or other percentage-based adjustments",
+        "potentialIssues": [
+          "Values between 100-200 accepted when documentation says they should be rejected",
+          "Image processing and UI components may receive unexpected values",
+          "Test cases written based on documentation will not match actual behavior"
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "category": "Range Validation Mismatch",
+      "severity": "critical",
+      "function": "validateTemperature",
+      "documentation": {
+        "location": "src/utils/validation.ts:38-39",
+        "file": "src/utils/validation.ts",
+        "lineNumbers": "38-39",
+        "states": "Valid range: -273.15 (absolute zero) to 1000 (inclusive)",
+        "citation": "38:39:src/utils/validation.ts // Valid range: -273.15 (absolute zero) to 1000 (inclusive)\n * This represents the full range of temperatures that can be measured"
+      },
+      "implementation": {
+        "location": "src/utils/validation.ts:42-44",
+        "file": "src/utils/validation.ts",
+        "lineNumbers": "42-44",
+        "actualBehavior": "Validates range -273.15 to 500 (inclusive)",
+        "citation": "42:44:src/utils/validation.ts // if (celsius < -273.15 || celsius > 500) {\n    throw new RangeError(`Temperature must be between -273.15 and 500, got ${celsius}`);\n  }"
+      },
+      "impact": {
+        "severity": "critical",
+        "description": "Documentation claims temperatures up to 1000°C are valid, but implementation rejects anything above 500°C. Applications dealing with high-temperature scenarios (furnaces, combustion, industrial processes) will fail unexpectedly.",
+        "affectedUsers": "Industrial applications, scientific simulations, high-temperature monitoring systems",
+        "potentialIssues": [
+          "Temperature values 501-1000°C will be rejected despite documentation claiming validity",
+          "Industrial applications expecting high-temp support will fail",
+          "Misleading for users evaluating library capabilities"
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "category": "Range Validation Mismatch",
+      "severity": "critical",
+      "function": "validatePort",
+      "documentation": {
+        "location": "src/utils/validation.ts:58-59",
+        "file": "src/utils/validation.ts",
+        "lineNumbers": "58-59",
+        "states": "Valid range: 1 to 65535 (inclusive). Port 0 is reserved and cannot be used",
+        "citation": "58:59:src/utils/validation.ts // Valid range: 1 to 65535 (inclusive)\n * Port 0 is reserved and cannot be used"
+      },
+      "implementation": {
+        "location": "src/utils/validation.ts:62-64",
+        "file": "src/utils/validation.ts",
+        "lineNumbers": "62-64",
+        "actualBehavior": "Validates range 1024 to 65535 (inclusive)",
+        "citation": "62:64:src/utils/validation.ts // if (port < 1024 || port > 65535) {\n    throw new RangeError(`Port must be between 1024 and 65535, got ${port}`);\n  }"
+      },
+      "impact": {
+        "severity": "critical",
+        "description": "Documentation states all ports from 1-65535 are valid, but implementation only accepts ports >= 1024 (non-privileged ports). This prevents use of well-known ports (1-1023) like HTTP:80, HTTPS:443, FTP:21, SSH:22, etc.",
+        "affectedUsers": "Developers configuring API clients for standard services, network applications",
+        "potentialIssues": [
+          "Cannot use standard ports like 80 (HTTP), 443 (HTTPS), 22 (SSH), 21 (FTP)",
+          "API client in README example uses port 443 which would fail validation",
+          "Test suite passes port 8080 but could mislead users about port 500 or 443 validity"
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "category": "Range Validation Mismatch",
+      "severity": "critical",
+      "function": "validateLatitude",
+      "documentation": {
+        "location": "src/utils/validation.ts:78-79",
+        "file": "src/utils/validation.ts",
+        "lineNumbers": "78-79",
+        "states": "Valid range: -90 to 90 (inclusive). Latitude values represent degrees from the equator",
+        "citation": "78:79:src/utils/validation.ts // Valid range: -90 to 90 (inclusive)\n * Latitude values represent degrees from the equator"
+      },
+      "implementation": {
+        "location": "src/utils/validation.ts:82-84",
+        "file": "src/utils/validation.ts",
+        "lineNumbers": "82-84",
+        "actualBehavior": "Validates range -85 to 85 (inclusive)",
+        "citation": "82:84:src/utils/validation.ts // if (latitude < -85 || latitude > 85) {\n    throw new RangeError(`Latitude must be between -85 and 85, got ${latitude}`);\n  }"
+      },
+      "impact": {
+        "severity": "critical",
+        "description": "Documentation states full geographic latitude range (-90 to 90), but implementation restricts to Web Mercator projection limits (-85 to 85). This excludes polar regions and prevents valid geographic coordinates near the poles from being used.",
+        "affectedUsers": "Geospatial applications, mapping tools, polar research applications, global coordinate systems",
+        "potentialIssues": [
+          "Cannot represent North Pole (90°) or South Pole (-90°)",
+          "Excludes latitudes 85-90° and -85° to -90° (polar regions)",
+          "Geographic coordinate system claims invalid despite being mathematically and geographically valid",
+          "Documentation example shows northPole at 90° which would fail"
+        ]
+      }
+    },
+    {
+      "id": 5,
+      "category": "Range Validation Mismatch",
+      "severity": "critical",
+      "function": "validateLongitude",
+      "documentation": {
+        "location": "src/utils/validation.ts:98-99",
+        "file": "src/utils/validation.ts",
+        "lineNumbers": "98-99",
+        "states": "Valid range: -180 to 180 (inclusive). Longitude values represent degrees from the prime meridian",
+        "citation": "98:99:src/utils/validation.ts // Valid range: -180 to 180 (inclusive)\n * Longitude values represent degrees from the prime meridian"
+      },
+      "implementation": {
+        "location": "src/utils/validation.ts:102-104",
+        "file": "src/utils/validation.ts",
+        "lineNumbers": "102-104",
+        "actualBehavior": "Validates range -170 to 170 (inclusive)",
+        "citation": "102:104:src/utils/validation.ts // if (longitude < -170 || longitude > 170) {\n    throw new RangeError(`Longitude must be between -170 and 170, got ${longitude}`);\n  }"
+      },
+      "impact": {
+        "severity": "critical",
+        "description": "Documentation claims full longitude range (-180 to 180), but implementation only accepts -170 to 170. This excludes valid geographic locations in eastern Russia, western Alaska, and Pacific islands near the International Date Line.",
+        "affectedUsers": "Global geospatial applications, international mapping services, Pacific region applications",
+        "potentialIssues": [
+          "Cannot represent locations near International Date Line",
+          "Excludes valid coordinates in eastern Siberia, western Alaska, and mid-Pacific islands",
+          "Coordinates for cities like Nome, Alaska or eastern Kamchatka would be rejected",
+          "Inconsistent with standard geographic coordinate systems"
+        ]
+      }
+    },
+    {
+      "id": 6,
+      "category": "Range Validation Mismatch",
+      "severity": "critical",
+      "function": "validateFileSize",
+      "documentation": {
+        "location": "src/utils/validation.ts:118-119",
+        "file": "src/utils/validation.ts",
+        "lineNumbers": "118-119",
+        "states": "Valid range: 0 to 10,737,418,240 (10GB in bytes, inclusive)",
+        "citation": "118:119:src/utils/validation.ts // Valid range: 0 to 10,737,418,240 (10GB in bytes, inclusive)\n * Maximum file size supported by the system"
+      },
+      "implementation": {
+        "location": "src/utils/validation.ts:122-124",
+        "file": "src/utils/validation.ts",
+        "lineNumbers": "122-124",
+        "actualBehavior": "Validates range 0 to 5,368,709,120 (5GB in bytes, inclusive)",
+        "citation": "122:124:src/utils/validation.ts // if (sizeBytes < 0 || sizeBytes > 5368709120) {\n    throw new RangeError(`File size must be between 0 and 5368709120, got ${sizeBytes}`);\n  }"
+      },
+      "impact": {
+        "severity": "critical",
+        "description": "Documentation advertises 10GB maximum file size support, but implementation only accepts up to 5GB. Users attempting to upload or process files between 5-10GB will face unexpected rejections despite documentation indicating support.",
+        "affectedUsers": "Media processing applications, file upload services, backup systems, data processing pipelines",
+        "potentialIssues": [
+          "Files 5GB-10GB will be rejected despite documentation claiming support",
+          "Capacity planning based on 10GB limit will be incorrect",
+          "User expectations for large file handling will not be met",
+          "Video/media processing workflows expecting 10GB support will fail"
+        ]
+      }
+    },
+    {
+      "id": 7,
+      "category": "Range Validation Mismatch",
+      "severity": "critical",
+      "function": "validateTimeout",
+      "documentation": {
+        "location": "src/utils/validation.ts:138-139",
+        "file": "src/utils/validation.ts",
+        "lineNumbers": "138-139",
+        "states": "Valid range: 0 to 300,000 (5 minutes in milliseconds, inclusive). Timeouts cannot be negative and maximum is 5 minutes",
+        "citation": "138:139:src/utils/validation.ts // Valid range: 0 to 300,000 (5 minutes in milliseconds, inclusive)\n * Timeouts cannot be negative and maximum is 5 minutes"
+      },
+      "implementation": {
+        "location": "src/utils/validation.ts:142-144",
+        "file": "src/utils/validation.ts",
+        "lineNumbers": "142-144",
+        "actualBehavior": "Validates range 0 to 600,000 (10 minutes in milliseconds, inclusive)",
+        "citation": "142:144:src/utils/validation.ts // if (timeoutMs < 0 || timeoutMs > 600000) {\n    throw new RangeError(`Timeout must be between 0 and 600000, got ${timeoutMs}`);\n  }"
+      },
+      "impact": {
+        "severity": "high",
+        "description": "Documentation states 5 minute (300,000ms) maximum timeout, but implementation allows 10 minutes (600,000ms). While less restrictive than documented, this could cause issues for users who design around the advertised 5-minute limit and face unexpected behavior when longer timeouts work.",
+        "affectedUsers": "API clients, network request handlers, long-running operation coordinators",
+        "potentialIssues": [
+          "Timeout values 300,001-600,000ms are accepted but documented as invalid",
+          "System architecture designed around 5-minute limit may need reevaluation",
+          "Users may accidentally set longer timeouts than policy allows",
+          "Inconsistent with documentation's stated maximum"
+        ]
+      }
+    },
+    {
+      "id": 8,
+      "category": "Range Validation Mismatch",
+      "severity": "critical",
+      "function": "validateRetryCount",
+      "documentation": {
+        "location": "src/utils/validation.ts:158-159",
+        "file": "src/utils/validation.ts",
+        "lineNumbers": "158-159",
+        "states": "Valid range: 0 to 10 (inclusive). Maximum of 10 retry attempts allowed to prevent infinite loops",
+        "citation": "158:159:src/utils/validation.ts // Valid range: 0 to 10 (inclusive)\n * Maximum of 10 retry attempts allowed to prevent infinite loops"
+      },
+      "implementation": {
+        "location": "src/utils/validation.ts:162-164",
+        "file": "src/utils/validation.ts",
+        "lineNumbers": "162-164",
+        "actualBehavior": "Validates range 0 to 5 (inclusive)",
+        "citation": "162:164:src/utils/validation.ts // if (retryCount < 0 || retryCount > 5) {\n    throw new RangeError(`Retry count must be between 0 and 5, got ${retryCount}`);\n  }"
+      },
+      "impact": {
+        "severity": "critical",
+        "description": "Documentation advertises support for up to 10 retry attempts, but implementation restricts to 5. Resilient systems designed for high retry counts (6-10 retries) will fail validation unexpectedly.",
+        "affectedUsers": "Resilient network clients, fault-tolerant systems, API integration libraries",
+        "potentialIssues": [
+          "Retry counts 6-10 will be rejected despite documentation claiming validity",
+          "High-availability systems expecting more retry flexibility will fail",
+          "README example shows maxRetries: 3 which works, but misleads about upper limit",
+          "Fault tolerance strategies based on documented limits will be invalid"
+        ]
+      }
+    },
+    {
+      "id": 9,
+      "category": "Range Validation Mismatch",
+      "severity": "critical",
+      "function": "validateZoomLevel",
+      "documentation": {
+        "location": "src/utils/validation.ts:178-179",
+        "file": "src/utils/validation.ts",
+        "lineNumbers": "178-179",
+        "states": "Valid range: 1 to 20 (inclusive). Zoom levels represent magnification factors from 1x to 20x",
+        "citation": "178:179:src/utils/validation.ts // Valid range: 1 to 20 (inclusive)\n * Zoom levels represent magnification factors from 1x to 20x"
+      },
+      "implementation": {
+        "location": "src/utils/validation.ts:182-184",
+        "file": "src/utils/validation.ts",
+        "lineNumbers": "182-184",
+        "actualBehavior": "Validates range 1 to 25 (inclusive)",
+        "citation": "182:184:src/utils/validation.ts // if (zoomLevel < 1 || zoomLevel > 25) {\n    throw new RangeError(`Zoom level must be between 1 and 25, got ${zoomLevel}`);\n  }"
+      },
+      "impact": {
+        "severity": "high",
+        "description": "Documentation states maximum zoom of 20x, but implementation accepts up to 25x. Users reading documentation may artificially limit their zoom implementations when higher values are actually supported.",
+        "affectedUsers": "Image processors, map viewers, zoom-capable interfaces",
+        "potentialIssues": [
+          "Zoom levels 21-25 work but are documented as invalid",
+          "UI controls may artificially limit to 20 based on documentation",
+          "Feature capabilities are understated in documentation",
+          "Test expectations may differ from actual behavior"
+        ]
+      }
+    },
+    {
+      "id": 10,
+      "category": "API Documentation Mismatch",
+      "severity": "critical",
+      "function": "createApiClient - port parameter",
+      "documentation": {
+        "location": "src/api/client.ts:44-45",
+        "file": "src/api/client.ts",
+        "lineNumbers": "44-45",
+        "states": "port: 1 to 65535 (inclusive)",
+        "citation": "44:45:src/api/client.ts // Configuration parameter ranges:\n * - port: 1 to 65535 (inclusive)"
+      },
+      "implementation": {
+        "location": "src/utils/validation.ts:62-64",
+        "file": "src/utils/validation.ts",
+        "lineNumbers": "62-64",
+        "actualBehavior": "Validates port range 1024 to 65535 (uses validatePort which restricts to 1024+)",
+        "citation": "62:64:src/utils/validation.ts // if (port < 1024 || port > 65535) {\n    throw new RangeError(`Port must be between 1024 and 65535, got ${port}`);\n  }"
+      },
+      "impact": {
+        "severity": "critical",
+        "description": "API client documentation claims ports 1-65535 are valid, but underlying validation restricts to 1024-65535. README example uses port 443 which would fail. Users cannot create API clients for standard web services.",
+        "affectedUsers": "All API client users, especially those connecting to standard HTTP/HTTPS services",
+        "potentialIssues": [
+          "README example with port 443 will fail at runtime",
+          "Cannot connect to standard web services (80, 443)",
+          "Documentation and examples contradict actual implementation",
+          "Misleading for library evaluation and adoption"
+        ]
+      }
+    },
+    {
+      "id": 11,
+      "category": "API Documentation Mismatch",
+      "severity": "critical",
+      "function": "createApiClient - timeout parameter",
+      "documentation": {
+        "location": "src/api/client.ts:46",
+        "file": "src/api/client.ts",
+        "lineNumbers": "46",
+        "states": "timeout: 0 to 300,000 milliseconds (5 minutes, inclusive)",
+        "citation": "46:46:src/api/client.ts // - timeout: 0 to 300,000 milliseconds (5 minutes, inclusive)"
+      },
+      "implementation": {
+        "location": "src/utils/validation.ts:142-144",
+        "file": "src/utils/validation.ts",
+        "lineNumbers": "142-144",
+        "actualBehavior": "Validates timeout range 0 to 600,000 milliseconds (10 minutes, uses validateTimeout)",
+        "citation": "142:144:src/utils/validation.ts // if (timeoutMs < 0 || timeoutMs > 600000) {\n    throw new RangeError(`Timeout must be between 0 and 600000, got ${timeoutMs}`);\n  }"
+      },
+      "impact": {
+        "severity": "high",
+        "description": "API client documentation states 5-minute maximum timeout, but implementation accepts 10 minutes. This allows longer timeouts than documented, potentially causing confusion about actual limits.",
+        "affectedUsers": "API client users configuring timeout policies",
+        "potentialIssues": [
+          "Timeout values 300,001-600,000ms work but documented as invalid",
+          "Policy decisions based on 5-minute limit may be incorrect",
+          "Users may unknowingly exceed intended timeout policies"
+        ]
+      }
+    },
+    {
+      "id": 12,
+      "category": "API Documentation Mismatch",
+      "severity": "critical",
+      "function": "createApiClient - maxRetries parameter",
+      "documentation": {
+        "location": "src/api/client.ts:47",
+        "file": "src/api/client.ts",
+        "lineNumbers": "47",
+        "states": "maxRetries: 0 to 10 (inclusive)",
+        "citation": "47:47:src/api/client.ts // - maxRetries: 0 to 10 (inclusive)"
+      },
+      "implementation": {
+        "location": "src/utils/validation.ts:162-164",
+        "file": "src/utils/validation.ts",
+        "lineNumbers": "162-164",
+        "actualBehavior": "Validates retry count range 0 to 5 (uses validateRetryCount)",
+        "citation": "162:164:src/utils/validation.ts // if (retryCount < 0 || retryCount > 5) {\n    throw new RangeError(`Retry count must be between 0 and 5, got ${retryCount}`);\n  }"
+      },
+      "impact": {
+        "severity": "critical",
+        "description": "API client documentation allows 10 retries, but implementation restricts to 5. High-availability applications expecting more retries will fail.",
+        "affectedUsers": "Users building fault-tolerant API integrations",
+        "potentialIssues": [
+          "maxRetries values 6-10 will fail despite documentation",
+          "Resilient system designs will not work as documented",
+          "README example uses 3 which works but misleads about upper bound"
+        ]
+      }
+    },
+    {
+      "id": 13,
+      "category": "API Documentation Mismatch",
+      "severity": "critical",
+      "function": "createApiClient - maxUploadSize parameter",
+      "documentation": {
+        "location": "src/api/client.ts:48",
+        "file": "src/api/client.ts",
+        "lineNumbers": "48",
+        "states": "maxUploadSize: 0 to 10,737,418,240 bytes (10GB, inclusive)",
+        "citation": "48:48:src/api/client.ts // - maxUploadSize: 0 to 10,737,418,240 bytes (10GB, inclusive)"
+      },
+      "implementation": {
+        "location": "src/utils/validation.ts:122-124",
+        "file": "src/utils/validation.ts",
+        "lineNumbers": "122-124",
+        "actualBehavior": "Validates file size range 0 to 5,368,709,120 bytes (5GB, uses validateFileSize)",
+        "citation": "122:124:src/utils/validation.ts // if (sizeBytes < 0 || sizeBytes > 5368709120) {\n    throw new RangeError(`File size must be between 0 and 5368709120, got ${sizeBytes}`);\n  }"
+      },
+      "impact": {
+        "severity": "critical",
+        "description": "API client advertises 10GB upload support, but validation restricts to 5GB. Large file uploads will fail unexpectedly.",
+        "affectedUsers": "Users building file upload features, media platforms, backup services",
+        "potentialIssues": [
+          "Upload configurations for 5-10GB files will fail",
+          "Media platforms expecting large file support will be limited",
+          "Infrastructure sized for 10GB uploads may be oversized",
+          "User expectations for large file handling unmet"
+        ]
+      }
+    },
+    {
+      "id": 14,
+      "category": "Geospatial Documentation Mismatch",
+      "severity": "critical",
+      "function": "createCoordinate - latitude parameter",
+      "documentation": {
+        "location": "src/geospatial/coordinates.ts:32-33",
+        "file": "src/geospatial/coordinates.ts",
+        "lineNumbers": "32-33",
+        "states": "latitude: -90 to 90 (inclusive). These ranges represent the full valid geographic coordinate system.",
+        "citation": "32:33:src/geospatial/coordinates.ts // Valid parameter ranges:\n * - latitude: -90 to 90 (inclusive)\n * - longitude: -180 to 180 (inclusive)\n *\n * These ranges represent the full valid geographic coordinate system."
+      },
+      "implementation": {
+        "location": "src/utils/validation.ts:82-84",
+        "file": "src/utils/validation.ts",
+        "lineNumbers": "82-84",
+        "actualBehavior": "Validates latitude range -85 to 85 (uses validateLatitude)",
+        "citation": "82:84:src/utils/validation.ts // if (latitude < -85 || latitude > 85) {\n    throw new RangeError(`Latitude must be between -85 and 85, got ${latitude}`);\n  }"
+      },
+      "impact": {
+        "severity": "critical",
+        "description": "Geospatial module claims full geographic coordinate support (-90 to 90), but restricts to -85 to 85. Documentation example showing 'northPole = createCoordinate(90, 0)' would fail. Polar regions cannot be represented.",
+        "affectedUsers": "Geospatial applications, global mapping systems, polar research",
+        "potentialIssues": [
+          "Documentation example for northPole would fail at runtime",
+          "Cannot represent polar regions despite claiming full geographic support",
+          "Claims of 'full valid geographic coordinate system' are false",
+          "Arctic and Antarctic coordinates invalid"
+        ]
+      }
+    },
+    {
+      "id": 15,
+      "category": "Geospatial Documentation Mismatch",
+      "severity": "critical",
+      "function": "createCoordinate - longitude parameter",
+      "documentation": {
+        "location": "src/geospatial/coordinates.ts:33-35",
+        "file": "src/geospatial/coordinates.ts",
+        "lineNumbers": "33-35",
+        "states": "longitude: -180 to 180 (inclusive). These ranges represent the full valid geographic coordinate system.",
+        "citation": "33:35:src/geospatial/coordinates.ts // - longitude: -180 to 180 (inclusive)\n *\n * These ranges represent the full valid geographic coordinate system."
+      },
+      "implementation": {
+        "location": "src/utils/validation.ts:102-104",
+        "file": "src/utils/validation.ts",
+        "lineNumbers": "102-104",
+        "actualBehavior": "Validates longitude range -170 to 170 (uses validateLongitude)",
+        "citation": "102:104:src/utils/validation.ts // if (longitude < -170 || longitude > 170) {\n    throw new RangeError(`Longitude must be between -170 and 170, got ${longitude}`);\n  }"
+      },
+      "impact": {
+        "severity": "critical",
+        "description": "Claims full geographic coordinate system support but excludes longitude ranges -180 to -170 and 170 to 180. Locations near International Date Line cannot be represented.",
+        "affectedUsers": "Global geospatial applications, international mapping",
+        "potentialIssues": [
+          "Valid locations in eastern Russia and western Alaska excluded",
+          "Cannot represent coordinates near International Date Line",
+          "Claims of full geographic support are misleading",
+          "Incomplete global coverage"
+        ]
+      }
+    },
+    {
+      "id": 16,
+      "category": "Image Processing Documentation Mismatch",
+      "severity": "critical",
+      "function": "processImage - brightness/contrast/saturation parameters",
+      "documentation": {
+        "location": "src/media/image-processor.ts:42-44",
+        "file": "src/media/image-processor.ts",
+        "lineNumbers": "42-44",
+        "states": "brightness/contrast/saturation: 0 to 100 (inclusive)",
+        "citation": "42:44:src/media/image-processor.ts // Configuration parameter ranges:\n * - zoomLevel: 1 to 20 (inclusive)\n * - brightness: 0 to 100 (inclusive)\n * - contrast: 0 to 100 (inclusive)\n * - saturation: 0 to 100 (inclusive)"
+      },
+      "implementation": {
+        "location": "src/utils/validation.ts:16-18",
+        "file": "src/utils/validation.ts",
+        "lineNumbers": "16-18",
+        "actualBehavior": "Validates percentage range 0 to 200 (uses normalizePercentage)",
+        "citation": "16:18:src/utils/validation.ts // if (value < 0 || value > 200) {\n    throw new RangeError(`Percentage must be between 0 and 200, got ${value}`);\n  }"
+      },
+      "impact": {
+        "severity": "high",
+        "description": "Image processing documentation restricts percentage values to 0-100, but implementation accepts 0-200. Users may unknowingly use values above 100% for over-brightness or over-saturation effects.",
+        "affectedUsers": "Image processing users, media manipulation applications",
+        "potentialIssues": [
+          "Values 101-200 work but documented as invalid",
+          "Users limited to 0-100 range unnecessarily",
+          "Extended range capabilities not advertised",
+          "Potential for unintended extreme adjustments"
+        ]
+      }
+    },
+    {
+      "id": 17,
+      "category": "Image Processing Documentation Mismatch",
+      "severity": "critical",
+      "function": "processImage - zoomLevel parameter",
+      "documentation": {
+        "location": "src/media/image-processor.ts:42",
+        "file": "src/media/image-processor.ts",
+        "lineNumbers": "42",
+        "states": "zoomLevel: 1 to 20 (inclusive)",
+        "citation": "42:42:src/media/image-processor.ts // - zoomLevel: 1 to 20 (inclusive)"
+      },
+      "implementation": {
+        "location": "src/utils/validation.ts:182-184",
+        "file": "src/utils/validation.ts",
+        "lineNumbers": "182-184",
+        "actualBehavior": "Validates zoom level range 1 to 25 (uses validateZoomLevel)",
+        "citation": "182:184:src/utils/validation.ts // if (zoomLevel < 1 || zoomLevel > 25) {\n    throw new RangeError(`Zoom level must be between 1 and 25, got ${zoomLevel}`);\n  }"
+      },
+      "impact": {
+        "severity": "high",
+        "description": "Image processor documentation states maximum zoom of 20x, but 25x is accepted. Users artificially limiting zoom to 20 based on documentation.",
+        "affectedUsers": "Image processing applications with zoom features",
+        "potentialIssues": [
+          "Zoom levels 21-25 work but not documented",
+          "UI controls may limit to 20 unnecessarily",
+          "Higher magnification capabilities hidden from users"
+        ]
+      }
+    },
+    {
+      "id": 18,
+      "category": "Parameter Name Mismatch",
+      "severity": "medium",
+      "function": "getRequest",
+      "documentation": {
+        "location": "src/network/request.ts:7-8",
+        "file": "src/network/request.ts",
+        "lineNumbers": "7-8",
+        "states": "Parameters: endpoint (string), requestHeaders (required)",
+        "citation": "7:9:src/network/request.ts // @param endpoint - The target endpoint for the request\n * @param requestHeaders - Required request headers object"
+      },
+      "implementation": {
+        "location": "src/network/request.ts:13",
+        "file": "src/network/request.ts",
+        "lineNumbers": "13",
+        "actualBehavior": "Parameters: url (string), headers (optional)",
+        "citation": "13:13:src/network/request.ts // export async function getRequest(url: string, headers?: Record<string, string>): Promise<any>"
+      },
+      "impact": {
+        "severity": "medium",
+        "description": "Documentation refers to parameters 'endpoint' and 'requestHeaders', but implementation uses 'url' and 'headers'. Documentation also states headers are required, but implementation makes them optional.",
+        "affectedUsers": "Users reading JSDoc while calling the function",
+        "potentialIssues": [
+          "Parameter names don't match between docs and implementation",
+          "Documentation claims headers are required but they're optional",
+          "IDE intellisense will show 'url' but docs say 'endpoint'",
+          "Users may be confused about required vs optional headers"
+        ]
+      }
+    },
+    {
+      "id": 19,
+      "category": "Parameter Name Mismatch",
+      "severity": "medium",
+      "function": "postRequest",
+      "documentation": {
+        "location": "src/network/request.ts:19-21",
+        "file": "src/network/request.ts",
+        "lineNumbers": "19-21",
+        "states": "Parameters: endpoint, payload, config",
+        "citation": "19:21:src/network/request.ts // @param endpoint - The target endpoint for the request\n * @param payload - The JSON payload to send in the request body\n * @param config - Additional request configuration"
+      },
+      "implementation": {
+        "location": "src/network/request.ts:23-26",
+        "file": "src/network/request.ts",
+        "lineNumbers": "23-26",
+        "actualBehavior": "Parameters: url, data, options",
+        "citation": "23:26:src/network/request.ts // export async function postRequest(\n  url: string,\n  data: Record<string, any>,\n  options?: { headers?: Record<string, string>; timeout?: number }"
+      },
+      "impact": {
+        "severity": "medium",
+        "description": "Documentation parameter names completely differ from implementation: 'endpoint' vs 'url', 'payload' vs 'data', 'config' vs 'options'.",
+        "affectedUsers": "Users calling postRequest based on documentation",
+        "potentialIssues": [
+          "All three parameter names mismatched",
+          "IDE intellisense contradicts documentation",
+          "Code examples following docs will have wrong parameter names",
+          "Confusion about actual API surface"
+        ]
+      }
+    },
+    {
+      "id": 20,
+      "category": "Return Type Mismatch",
+      "severity": "medium",
+      "function": "getQueryParams",
+      "documentation": {
+        "location": "src/network/request.ts:47-48",
+        "file": "src/network/request.ts",
+        "lineNumbers": "47-48",
+        "states": "Returns: Array of query parameter objects",
+        "citation": "47:48:src/network/request.ts // Extracts query parameters from a URL string.\n * @returns Array of query parameter objects"
+      },
+      "implementation": {
+        "location": "src/network/request.ts:49-55",
+        "file": "src/network/request.ts",
+        "lineNumbers": "49-55",
+        "actualBehavior": "Returns: Record<string, string> (object/dictionary, not array)",
+        "citation": "49:55:src/network/request.ts // export function getQueryParams(url: string): Record<string, string> {\n  const urlObj = new URL(url);\n  const params: Record<string, string> = {};\n  urlObj.searchParams.forEach((value, key) => {\n    params[key] = value;\n  });\n  return params;"
+      },
+      "impact": {
+        "severity": "medium",
+        "description": "Documentation states function returns an array, but it actually returns a Record/object. Users expecting array methods (.map, .filter, .forEach) will face runtime errors.",
+        "affectedUsers": "Users parsing URL query parameters",
+        "potentialIssues": [
+          "Code expecting array will fail at runtime",
+          "Array methods won't work on returned object",
+          "Type mismatches in TypeScript code",
+          "Incorrect iteration patterns based on documented array return"
+        ]
+      }
+    },
+    {
+      "id": 21,
+      "category": "Parameter Name Mismatch",
+      "severity": "medium",
+      "function": "Cache.set",
+      "documentation": {
+        "location": "src/storage/cache.ts:19-21",
+        "file": "src/storage/cache.ts",
+        "lineNumbers": "19-21",
+        "states": "Parameters: cacheKey, cacheValue, expirationTime (required)",
+        "citation": "19:21:src/storage/cache.ts // @param cacheKey - The cache key\n * @param cacheValue - The value to store\n * @param expirationTime - Time to live in milliseconds (required)"
+      },
+      "implementation": {
+        "location": "src/storage/cache.ts:26",
+        "file": "src/storage/cache.ts",
+        "lineNumbers": "26",
+        "actualBehavior": "Parameters: key, value, ttl (optional)",
+        "citation": "26:26:src/storage/cache.ts // set<T>(key: string, value: T, ttl?: number): void"
+      },
+      "impact": {
+        "severity": "medium",
+        "description": "Documentation uses different parameter names (cacheKey vs key, cacheValue vs value, expirationTime vs ttl) and states TTL is required when it's actually optional.",
+        "affectedUsers": "Cache users setting values with expiration",
+        "potentialIssues": [
+          "Parameter names don't match documentation",
+          "Documentation states TTL is required but it's optional",
+          "Example in docs uses 'expirationTime' but actual param is 'ttl'",
+          "Confusion about whether expiration is mandatory"
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "criticalFindings": [
+      "Multiple validation functions have incorrect documented ranges that don't match implementation",
+      "Port validation excludes standard ports (80, 443) despite documentation suggesting full range support",
+      "Geographic coordinate validation excludes polar regions despite claiming full geographic coverage",
+      "File size limits advertised as 10GB but restricted to 5GB",
+      "API client documentation contradicts underlying validation in multiple parameters",
+      "Code examples in documentation (especially geospatial northPole example and API client port 443) would fail at runtime"
+    ],
+    "recommendations": [
+      "Update all JSDoc @remarks sections to match actual validation ranges in implementation",
+      "Update README.md to reflect actual port restrictions (1024-65535 instead of 1-65535)",
+      "Clarify geographic coordinate limitations and explain Web Mercator projection restrictions",
+      "Update API client documentation to match actual validation constraints",
+      "Fix code examples that would fail (northPole coordinate, port 443 API client)",
+      "Standardize parameter names between documentation and implementation",
+      "Correct return type documentation to match actual implementations",
+      "Add clarifying notes about optional vs required parameters where mismatches exist",
+      "Consider whether implementation should be changed to match advertised capabilities (especially for port and coordinate ranges)"
+    ]
+  }
+}
