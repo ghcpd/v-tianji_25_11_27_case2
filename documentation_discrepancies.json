@@ -1,0 +1,474 @@
+{
+  "metadata": {
+    "projectName": "incorrect-docs-test",
+    "projectVersion": "1.0.0",
+    "generatedDate": "2025-11-27",
+    "reviewType": "Comprehensive Documentation Accuracy Analysis",
+    "totalDiscrepancies": 11,
+    "severityBreakdown": {
+      "HIGH": 8,
+      "MEDIUM": 3
+    }
+  },
+  "discrepancies": [
+    {
+      "id": 1,
+      "severity": "HIGH",
+      "function": "normalizePercentage",
+      "title": "Incorrect Valid Range Documentation",
+      "description": "JSDoc and README claim valid range is 0-100, but implementation accepts 0-200",
+      "locations": {
+        "documentation": {
+          "file": "README.md",
+          "lines": "67-71",
+          "content": "Valid range: 0 to 100 (inclusive)"
+        },
+        "jsDoc": {
+          "file": "src/utils/validation.ts",
+          "lines": "8-23",
+          "content": "@remarks Valid range: 0 to 100 (inclusive)"
+        },
+        "implementation": {
+          "file": "src/utils/validation.ts",
+          "lines": "25-29",
+          "content": "if (value < 0 || value > 200) { throw new RangeError(...); }"
+        }
+      },
+      "discrepancy": {
+        "documented": "0 to 100 (inclusive)",
+        "actual": "0 to 200 (inclusive)",
+        "errorMessage": "Percentage must be between 0 and 200, got {value}"
+      },
+      "userImpact": "Users reading documentation expect maximum of 100, but implementation silently accepts values up to 200. This could lead to unexpected behavior and data integrity issues when values between 101-200 are processed.",
+      "codeReferences": [
+        "8:23:src/utils/validation.ts // JSDoc stating 0-100 range",
+        "25:29:src/utils/validation.ts // Implementation checking 0-200"
+      ]
+    },
+    {
+      "id": 2,
+      "severity": "HIGH",
+      "function": "validateTemperature",
+      "title": "Incorrect Maximum Temperature Range",
+      "description": "JSDoc claims maximum temperature is 1000°C, but implementation only allows up to 500°C",
+      "locations": {
+        "documentation": {
+          "file": "src/utils/validation.ts",
+          "lines": "33-48",
+          "content": "Valid range: -273.15 (absolute zero) to 1000 (inclusive)"
+        },
+        "implementation": {
+          "file": "src/utils/validation.ts",
+          "lines": "50-54",
+          "content": "if (celsius < -273.15 || celsius > 500)"
+        }
+      },
+      "discrepancy": {
+        "documented": "-273.15 to 1000°C",
+        "actual": "-273.15 to 500°C",
+        "difference": "Maximum off by 500°C"
+      },
+      "userImpact": "Users attempting to validate temperatures between 501-1000°C will encounter unexpected RangeError exceptions. This breaks the documented API contract and could cause application failures in high-temperature scenarios.",
+      "codeReferences": [
+        "47:47:src/utils/validation.ts // JSDoc: 'to 1000 (inclusive)'",
+        "52:52:src/utils/validation.ts // Implementation: 'celsius > 500'"
+      ]
+    },
+    {
+      "id": 3,
+      "severity": "HIGH",
+      "function": "validatePort",
+      "title": "Incorrect Port Range Documentation",
+      "description": "Documentation claims range 1-65535, but implementation enforces 1024-65535",
+      "locations": {
+        "documentation": {
+          "file": "src/utils/validation.ts",
+          "lines": "59-74",
+          "content": "Valid range: 1 to 65535 (inclusive)"
+        },
+        "apiClientDocs": {
+          "file": "src/api/client.ts",
+          "lines": "49:49",
+          "content": "- port: 1 to 65535 (inclusive)"
+        },
+        "implementation": {
+          "file": "src/utils/validation.ts",
+          "lines": "76-80",
+          "content": "if (port < 1024 || port > 65535)"
+        }
+      },
+      "discrepancy": {
+        "documented": "1 to 65535 (all user ports)",
+        "actual": "1024 to 65535 (user ports only, excludes well-known ports)",
+        "restrictedPorts": "1-1023 are system-reserved ports"
+      },
+      "userImpact": "Documentation doesn't explain why ports 1-1023 are rejected. Users attempting to use well-known ports (e.g., port 80 for HTTP, 443 for HTTPS in development) will face unexpected validation errors.",
+      "testEvidence": "src/test.ts:117 attempts validatePort(500) which should fail per implementation",
+      "codeReferences": [
+        "72:72:src/utils/validation.ts // Documentation claim",
+        "78:78:src/utils/validation.ts // Actual implementation"
+      ]
+    },
+    {
+      "id": 4,
+      "severity": "HIGH",
+      "function": "validateLatitude",
+      "title": "Incorrect Latitude Range - Missing Constraint Explanation",
+      "description": "Documentation states -90 to 90 (full geographic range), but implementation restricts to -85 to 85",
+      "locations": {
+        "documentation": {
+          "file": "src/utils/validation.ts",
+          "lines": "83-98",
+          "content": "Valid range: -90 to 90 (inclusive)"
+        },
+        "interfaceDocumentation": {
+          "file": "src/geospatial/coordinates.ts",
+          "lines": "10:10",
+          "content": "latitude: number; /** Latitude in degrees (-90 to 90) */"
+        },
+        "implementation": {
+          "file": "src/utils/validation.ts",
+          "lines": "100-104",
+          "content": "if (latitude < -85 || latitude > 85)"
+        }
+      },
+      "discrepancy": {
+        "documented": "-90 to 90 degrees (standard geographic)",
+        "actual": "-85 to 85 degrees (restricted range)",
+        "restrictionReason": "Likely to avoid Mercator projection artifacts"
+      },
+      "userImpact": "Geographic coordinates near the poles (-85 to -90 and 85 to 90) are rejected without explanation. Users working with polar regions or accurate geographic systems will be unable to use valid coordinates.",
+      "testEvidence": "src/test.ts:139 creates validateLatitude(88) which should fail per implementation but passes per documentation",
+      "codeReferences": [
+        "97:97:src/utils/validation.ts // JSDoc: '-90 to 90'",
+        "102:102:src/utils/validation.ts // Implementation: '< -85 || > 85'"
+      ]
+    },
+    {
+      "id": 5,
+      "severity": "HIGH",
+      "function": "validateLongitude",
+      "title": "Incorrect Longitude Range - Missing Constraint Explanation",
+      "description": "Documentation states -180 to 180 (standard geographic), but implementation restricts to -170 to 170",
+      "locations": {
+        "documentation": {
+          "file": "src/utils/validation.ts",
+          "lines": "107-122",
+          "content": "Valid range: -180 to 180 (inclusive)"
+        },
+        "implementation": {
+          "file": "src/utils/validation.ts",
+          "lines": "124-128",
+          "content": "if (longitude < -170 || longitude > 170)"
+        }
+      },
+      "discrepancy": {
+        "documented": "-180 to 180 degrees (standard geographic)",
+        "actual": "-170 to 170 degrees (restricted range)",
+        "lostRange": "±170 to ±180 (20 degrees total, includes International Date Line)"
+      },
+      "userImpact": "Valid geographic coordinates near the dateline (outside ±170) are rejected. Regions near -180/+180 (like eastern Russia, western USA near dateline) cannot be properly represented.",
+      "testEvidence": "src/test.ts:147 creates validateLongitude(175) which contradicts documentation's success expectation vs implementation's validation",
+      "codeReferences": [
+        "121:121:src/utils/validation.ts // JSDoc: '-180 to 180'",
+        "126:126:src/utils/validation.ts // Implementation: '< -170 || > 170'"
+      ]
+    },
+    {
+      "id": 6,
+      "severity": "HIGH",
+      "function": "validateFileSize",
+      "title": "Incorrect Maximum File Size - Off by Factor of 2",
+      "description": "Documentation claims 10GB maximum, but implementation only allows 5GB",
+      "locations": {
+        "documentation": {
+          "file": "src/utils/validation.ts",
+          "lines": "131-146",
+          "content": "Valid range: 0 to 10,737,418,240 (10GB in bytes, inclusive)"
+        },
+        "apiClientDocs": {
+          "file": "src/api/client.ts",
+          "lines": "51:51",
+          "content": "- maxUploadSize: 0 to 10,737,418,240 bytes (10GB, inclusive)"
+        },
+        "implementation": {
+          "file": "src/utils/validation.ts",
+          "lines": "148-152",
+          "content": "if (sizeBytes < 0 || sizeBytes > 5368709120)"
+        }
+      },
+      "discrepancy": {
+        "documented": "10GB (10,737,418,240 bytes)",
+        "actual": "5GB (5,368,709,120 bytes)",
+        "bytesDifference": "5,368,709,120 bytes (exactly half)"
+      },
+      "userImpact": "Users designing applications expecting 10GB upload capability will deploy systems that fail when files exceed 5GB. This represents a critical system limitation discrepancy that could impact data pipeline design.",
+      "testEvidence": "src/test.ts:129 attempts validateFileSize(8000000000) which exceeds the actual 5GB limit",
+      "codeReferences": [
+        "145:145:src/utils/validation.ts // JSDoc: '10,737,418,240 (10GB)'",
+        "150:150:src/utils/validation.ts // Implementation: '> 5368709120'"
+      ]
+    },
+    {
+      "id": 7,
+      "severity": "MEDIUM",
+      "function": "validateTimeout",
+      "title": "Incorrect Maximum Timeout Duration - 2x Discrepancy",
+      "description": "Documentation claims 5 minute (300s) maximum, but implementation allows 10 minutes (600s)",
+      "locations": {
+        "documentation": {
+          "file": "src/utils/validation.ts",
+          "lines": "155-170",
+          "content": "Valid range: 0 to 300,000 (5 minutes in milliseconds, inclusive)"
+        },
+        "apiClientDocs": {
+          "file": "src/api/client.ts",
+          "lines": "48:48",
+          "content": "- timeout: 0 to 300,000 milliseconds (5 minutes, inclusive)"
+        },
+        "implementation": {
+          "file": "src/utils/validation.ts",
+          "lines": "172-176",
+          "content": "if (timeoutMs < 0 || timeoutMs > 600000)"
+        }
+      },
+      "discrepancy": {
+        "documented": "0 to 300,000ms (5 minutes)",
+        "actual": "0 to 600,000ms (10 minutes)",
+        "timeoutDifference": "300,000ms (5 minutes additional)"
+      },
+      "userImpact": "Users planning network timeout strategies based on documented 5-minute limit will be surprised that 10-minute timeouts are accepted. This could lead to unexpectedly long-running operations.",
+      "testEvidence": "src/test.ts:133 attempts validateTimeout(400000) which is 6.67 minutes, exceeding documented 5-minute limit",
+      "codeReferences": [
+        "169:169:src/utils/validation.ts // JSDoc: 'to 300,000 (5 minutes)'",
+        "174:174:src/utils/validation.ts // Implementation: '> 600000'"
+      ]
+    },
+    {
+      "id": 8,
+      "severity": "HIGH",
+      "function": "validateRetryCount",
+      "title": "Incorrect Maximum Retry Count",
+      "description": "Documentation states maximum 10 retries, but implementation only allows 5",
+      "locations": {
+        "documentation": {
+          "file": "src/utils/validation.ts",
+          "lines": "179-194",
+          "content": "Valid range: 0 to 10 (inclusive)"
+        },
+        "implementation": {
+          "file": "src/utils/validation.ts",
+          "lines": "196-200",
+          "content": "if (retryCount < 0 || retryCount > 5)"
+        }
+      },
+      "discrepancy": {
+        "documented": "0 to 10 retries",
+        "actual": "0 to 5 retries",
+        "retryDifference": "5 retries (half of documented maximum)"
+      },
+      "userImpact": "Users expecting retry support up to 10 attempts will fail when configuring systems with 6-10 retries. This affects system resilience design and could require application refactoring.",
+      "testEvidence": "src/test.ts:137 attempts validateRetryCount(7) which exceeds actual limit of 5",
+      "codeReferences": [
+        "193:193:src/utils/validation.ts // JSDoc: '0 to 10 (inclusive)'",
+        "198:198:src/utils/validation.ts // Implementation: '> 5'"
+      ]
+    },
+    {
+      "id": 9,
+      "severity": "HIGH",
+      "function": "validateZoomLevel",
+      "title": "Incorrect Maximum Zoom Level",
+      "description": "Documentation claims maximum zoom is 20x, but implementation allows up to 25x",
+      "locations": {
+        "documentation": {
+          "file": "src/utils/validation.ts",
+          "lines": "203-218",
+          "content": "Valid range: 1 to 20 (inclusive)"
+        },
+        "imageProcessorDocs": {
+          "file": "src/media/image-processor.ts",
+          "lines": "18:18",
+          "content": "zoomLevel: number; /** Zoom level for image scaling (1-20) */"
+        },
+        "implementation": {
+          "file": "src/utils/validation.ts",
+          "lines": "220-224",
+          "content": "if (zoomLevel < 1 || zoomLevel > 25)"
+        }
+      },
+      "discrepancy": {
+        "documented": "1 to 20x magnification",
+        "actual": "1 to 25x magnification",
+        "zoomDifference": "5x additional magnification not documented"
+      },
+      "userImpact": "Documentation understates zoom capabilities. While this is less critical than overstating limits, users reading documentation don't know higher zoom levels are available, limiting use of image processing features.",
+      "testEvidence": "src/test.ts:141 attempts validateZoomLevel(22) which exceeds documented 20 but is within actual implementation's 25 limit",
+      "codeReferences": [
+        "217:217:src/utils/validation.ts // JSDoc: '1 to 20 (inclusive)'",
+        "222:222:src/utils/validation.ts // Implementation: '> 25'"
+      ]
+    },
+    {
+      "id": 10,
+      "severity": "MEDIUM",
+      "function": "Cache.set()",
+      "title": "Misleading Parameter Requirement - TTL Parameter Documentation",
+      "description": "JSDoc marks TTL parameter as required, but implementation has it as optional with default to Infinity",
+      "locations": {
+        "documentation": {
+          "file": "src/storage/cache.ts",
+          "lines": "18-26",
+          "content": "@param expirationTime - Time to live in milliseconds (required)"
+        },
+        "implementation": {
+          "file": "src/storage/cache.ts",
+          "lines": "28-31",
+          "content": "set<T>(key: string, value: T, ttl?: number): void { ... }"
+        }
+      },
+      "discrepancy": {
+        "documented": "expirationTime parameter is required",
+        "actual": "ttl parameter is optional (ttl?: number)",
+        "parameterName": "Documentation uses 'expirationTime', implementation uses 'ttl'",
+        "defaultBehavior": "Defaults to Infinity if ttl not provided"
+      },
+      "userImpact": "Developers implementing per JSDoc will attempt to provide TTL as required parameter. Code will actually work without it, causing confusion about API contract. Parameter name mismatch in documentation leads to integration errors.",
+      "codeReferences": [
+        "24:24:src/storage/cache.ts // JSDoc: 'required'",
+        "30:30:src/storage/cache.ts // Implementation: 'ttl?: number'"
+      ]
+    },
+    {
+      "id": 11,
+      "severity": "MEDIUM",
+      "function": "getRequest()",
+      "title": "Parameter Name and Requirement Mismatch in JSDoc",
+      "description": "JSDoc documents parameter as 'requestHeaders' (required), but actual parameter is 'headers' (optional)",
+      "locations": {
+        "documentation": {
+          "file": "src/network/request.ts",
+          "lines": "9-15",
+          "content": "@param requestHeaders - Required request headers object"
+        },
+        "implementation": {
+          "file": "src/network/request.ts",
+          "lines": "17-22",
+          "content": "export async function getRequest(url: string, headers?: Record<string, string>): Promise<any>"
+        }
+      },
+      "discrepancy": {
+        "documentedName": "requestHeaders",
+        "actualName": "headers",
+        "documentedRequired": "required",
+        "actualRequired": "optional (headers?: ...)"
+      },
+      "userImpact": "Parameter name mismatch between JSDoc and implementation causes IDE autocomplete confusion. Documentation incorrectly marks headers as required when they're actually optional, leading to confusion about API usage.",
+      "codeReferences": [
+        "14:14:src/network/request.ts // JSDoc: 'requestHeaders'",
+        "19:19:src/network/request.ts // Implementation: 'headers?: Record<string, string>'"
+      ]
+    }
+  ],
+  "summaryByFile": {
+    "src/utils/validation.ts": {
+      "discrepancyCount": 9,
+      "functions": [
+        "normalizePercentage",
+        "validateTemperature",
+        "validatePort",
+        "validateLatitude",
+        "validateLongitude",
+        "validateFileSize",
+        "validateTimeout",
+        "validateRetryCount",
+        "validateZoomLevel"
+      ],
+      "severityBreakdown": {
+        "HIGH": 8,
+        "MEDIUM": 1
+      }
+    },
+    "src/api/client.ts": {
+      "discrepancyCount": 3,
+      "affectedParameters": [
+        "port",
+        "timeout",
+        "maxUploadSize"
+      ],
+      "note": "API client JSDoc duplicates incorrect ranges from validation module"
+    },
+    "src/media/image-processor.ts": {
+      "discrepancyCount": 1,
+      "affectedFunction": "processImage",
+      "issue": "Interface documentation states 1-20 zoom but implementation allows 1-25"
+    },
+    "src/storage/cache.ts": {
+      "discrepancyCount": 1,
+      "affectedFunction": "Cache.set()",
+      "issues": [
+        "Parameter marked required but optional",
+        "Parameter name mismatch"
+      ]
+    },
+    "src/network/request.ts": {
+      "discrepancyCount": 1,
+      "affectedFunction": "getRequest()",
+      "issues": [
+        "Parameter name mismatch (requestHeaders vs headers)",
+        "Requirement mismatch (required vs optional)"
+      ]
+    }
+  },
+  "recommendations": {
+    "priority": "CRITICAL",
+    "actions": [
+      {
+        "order": 1,
+        "action": "Audit implementation logic",
+        "description": "Determine whether current implementation ranges are intentional restrictions or bugs",
+        "affectedFunctions": [
+          "validatePort",
+          "validateLatitude",
+          "validateLongitude"
+        ]
+      },
+      {
+        "order": 2,
+        "action": "Update JSDoc comments",
+        "description": "Fix all incorrect parameter ranges in src/utils/validation.ts to match implementation",
+        "files": ["src/utils/validation.ts"]
+      },
+      {
+        "order": 3,
+        "action": "Update API client documentation",
+        "description": "Correct parameter ranges in src/api/client.ts JSDoc",
+        "files": ["src/api/client.ts"]
+      },
+      {
+        "order": 4,
+        "action": "Update image processor documentation",
+        "description": "Correct zoom level range (1-25 not 1-20) in src/media/image-processor.ts",
+        "files": ["src/media/image-processor.ts"]
+      },
+      {
+        "order": 5,
+        "action": "Fix cache documentation",
+        "description": "Correct TTL parameter requirement and name in src/storage/cache.ts",
+        "files": ["src/storage/cache.ts"]
+      },
+      {
+        "order": 6,
+        "action": "Fix network request documentation",
+        "description": "Correct parameter name and requirement in src/network/request.ts",
+        "files": ["src/network/request.ts"]
+      },
+      {
+        "order": 7,
+        "action": "Update README.md",
+        "description": "Verify and correct all documented ranges and behavior in main documentation",
+        "files": ["README.md"]
+      }
+    ]
+  }
+}
